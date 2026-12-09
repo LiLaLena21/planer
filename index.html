@@ -16,12 +16,12 @@
 <style>
 :root{--bg:#1C1D20;--card:#26282C;--line:#313338;--text:#F5F5F7;--muted:#A9ACB3;--dim:#7F838B;--pink:#F4B6C6;--blue:#9DB4D8;--red:#FF9C9C;--nav:#212226}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#151618;color:var(--text);font-family:Manrope,system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#151618;color:var(--text);font-family:Manrope,system-ui,sans-serif}
 button{font-family:inherit;color:inherit}
-#app{position:relative;max-width:480px;margin:0 auto;min-height:100%;height:100dvh;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .bg{position:absolute;inset:0;pointer-events:none;z-index:0}
 .bg svg{position:absolute;top:0;right:0}
-main{position:relative;z-index:1;flex:1;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;gap:22px}
+main{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(28px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;gap:22px}
 h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.01em}
 h2.lbl{margin:0;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .sub{margin:0;font-size:13px;color:var(--muted)}
