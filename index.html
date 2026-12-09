@@ -118,6 +118,30 @@ nav button.on{color:var(--pink)}
 .login button{min-height:48px;border-radius:12px;border:0;background:var(--pink);color:var(--bg);font-weight:700;font-size:15px;cursor:pointer}
 .err{color:var(--red);font-size:13px;min-height:18px;margin:0}
 .sr{position:absolute;left:-9999px}
+[data-edit]{cursor:pointer}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end}
+.sheet{width:100%;background:#232428;border-radius:20px 20px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;max-height:92%;overflow-y:auto}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:#45474D;align-self:center}
+.sheet h3{margin:0;font-size:18px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>span{font-size:12px;font-weight:600;color:var(--muted)}
+.fld input,.fld select{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:16px;padding:12px 14px;outline:none;color-scheme:dark;min-height:48px;width:100%}
+.fld input:focus,.fld select:focus{border-color:var(--pink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:12px;padding:4px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:#C9CBD1;font-weight:600;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--pink);color:var(--bg)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tog{display:flex;align-items:center;justify-content:space-between;min-height:44px;background:transparent;border:0;color:var(--text);font-size:15px;padding:0;cursor:pointer}
+.tog i{width:42px;height:24px;border-radius:12px;background:#45474D;position:relative;transition:.2s}
+.tog i:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on i{background:var(--pink)}.tog.on i:after{left:21px}
+.btns{display:flex;gap:10px;margin-top:4px}
+.btns button{flex:1;min-height:48px;border-radius:12px;border:0;font-weight:700;font-size:15px;cursor:pointer}
+.b-save{background:var(--pink);color:var(--bg)}
+.b-cancel{background:var(--card);color:var(--text)}
+.b-del{background:transparent;color:var(--red);border:1px solid #4A3436!important;min-height:44px;border-radius:12px;font-weight:600;cursor:pointer}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.addbtn{background:none;border:0;color:var(--pink);font-size:13px;font-weight:600;min-height:32px;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -251,7 +275,7 @@ function renderHeute() {
     const end = s.duration_min ? "–" + hm(s.start + s.duration_min) : "";
     html += `<div class="slot"><span class="t">${hm(s.start)}</span>
       <div class="cap" style="height:${h}px;background:${color(s)};opacity:${d ? .45 : 1}">${ICON[s.kind === "event" ? "event" : "task"]}</div>
-      <div class="body"><span class="range">${hm(s.start)}${end} · ${s.area === "arbeit" ? "Arbeit" : "Privat"}</span><span class="title ${d ? "strike" : ""}">${esc(s.title)}</span></div>
+      <div class="body" data-edit="${s.id}"><span class="range">${hm(s.start)}${end} · ${s.area === "arbeit" ? "Arbeit" : "Privat"}</span><span class="title ${d ? "strike" : ""}">${esc(s.title)}</span></div>
       <button class="check ${d ? "done" : ""}" data-toggle="${s.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button></div>`;
   }
   if (!nowDone && slots.length) html += nowLine;
@@ -263,7 +287,7 @@ function renderHeute() {
   const cat = catHTML();
   const rows = shown.map((x) => {
     const d = x.status === "done", od = !d && x.due_date && x.due_date < t;
-    return `<div class="lrow"><span class="dot" style="background:${color(x)}"></span><span class="tt ${d ? "strike" : ""}">${esc(x.title)}</span>${od ? `<span class="od">überfällig</span>` : ""}<button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button></div>`;
+    return `<div class="lrow"><span class="dot" style="background:${color(x)}"></span><span class="tt ${d ? "strike" : ""}" data-edit="${x.id}">${esc(x.title)}</span>${od ? `<span class="od">überfällig</span>` : ""}<button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button></div>`;
   }).join("") || `<div class="lrow"><span class="tt" style="color:var(--muted)">Nichts offen. Schön!</span></div>`;
   const more = loose.length > 3 ? `<button class="more" data-act="more" aria-expanded="${S.more}">${S.more ? "Weniger anzeigen" : `+${loose.length - 3} weitere`}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:${S.more ? "rotate(180deg)" : "none"}"><path d="M6 9l6 6 6-6"/></svg></button>` : "";
 
@@ -292,8 +316,8 @@ function renderAufgaben() {
     ["Irgendwann", open.filter((x) => !x.due_date)],
   ].filter((g) => g[1].length);
   const row = (x) => { const d = x.status === "done", od = !d && x.due_date < t;
-    return `<div class="trow"><button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button><span class="tt ${d ? "strike" : ""}">${esc(x.title)}</span>${od ? `<span class="note">seit ${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span></div>`; };
-  const grow = (x) => `<div class="grow"><button class="check" data-toggle="${x.id}" aria-label="Erledigt"><span></span></button><span class="tt">${esc(x.title)}</span>${x.due_date ? `<span class="note">${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span></div>`;
+    return `<div class="trow"><button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button><span class="tt ${d ? "strike" : ""}" data-edit="${x.id}">${esc(x.title)}</span>${od ? `<span class="note">seit ${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span></div>`; };
+  const grow = (x) => `<div class="grow"><button class="check" data-toggle="${x.id}" aria-label="Erledigt"><span></span></button><span class="tt" data-edit="${x.id}">${esc(x.title)}</span>${x.due_date ? `<span class="note">${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span></div>`;
   const mic = ("webkitSpeechRecognition" in window || "SpeechRecognition" in window);
   return `<h1>Aufgaben</h1>
     <form class="inbox" id="inbox">
@@ -330,8 +354,8 @@ function renderKalender() {
   let list = "";
   if (S.selDay) {
     const ev = events.filter((x) => x.due_date === S.selDay).sort((a, b) => (toMin(a.due_time) ?? -1) - (toMin(b.due_time) ?? -1));
-    list = `<section style="display:flex;flex-direction:column;gap:8px"><h2 class="lbl">${S.selDay === t ? "Heute · " : ""}${longDate(S.selDay)}</h2>
-      <div style="border-top:1px solid #2C2E33">${ev.map((x) => `<div class="erow"><span class="t" style="color:${x.due_time ? "var(--text)" : "#7F838B"}">${x.due_time ? x.due_time.slice(0, 5) : "ganzt."}</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="tt">${esc(x.title)}</span><span class="m"><span class="dot" style="background:${color(x)}"></span>${x.area === "arbeit" ? "Arbeit" : "Privat"}${x.due_time && x.duration_min ? ` · bis ${hm(toMin(x.due_time) + x.duration_min)}` : ""}</span></div></div>`).join("") || `<p class="empty" style="padding:14px 0">Nichts geplant. Genieß den Tag.</p>`}</div></section>`;
+    list = `<section style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="lbl">${S.selDay === t ? "Heute · " : ""}${longDate(S.selDay)}</h2><button class="addbtn" data-act="new">+ Termin</button></div>
+      <div style="border-top:1px solid #2C2E33">${ev.map((x) => `<div class="erow" data-edit="${x.id}"><span class="t" style="color:${x.due_time ? "var(--text)" : "#7F838B"}">${x.due_time ? x.due_time.slice(0, 5) : "ganzt."}</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="tt">${esc(x.title)}</span><span class="m"><span class="dot" style="background:${color(x)}"></span>${x.area === "arbeit" ? "Arbeit" : "Privat"}${x.due_time && x.duration_min ? ` · bis ${hm(toMin(x.due_time) + x.duration_min)}` : ""}</span></div></div>`).join("") || `<p class="empty" style="padding:14px 0">Nichts geplant. Genieß den Tag.</p>`}</div></section>`;
   }
   return `<h1>Kalender</h1>
     <div class="monthbar"><h2>${MON[m]}${y !== +t.slice(0, 4) ? " " + y : ""}</h2><div style="display:flex;gap:4px">
@@ -360,10 +384,24 @@ function render() {
   main.innerHTML = S.tab === "heute" ? renderHeute() : S.tab === "aufgaben" ? renderAufgaben() : renderKalender();
   main.scrollTop = scroll;
   S.anim = "";
+  renderSheet();
 }
 
 // ---------- Ereignisse ----------
 document.addEventListener("click", (e) => {
+  if (S.edit) {
+    if (e.target.id === "sheet") { S.edit = null; render(); return; }
+    const sb2 = e.target.closest("button"); if (!sb2 || !e.target.closest("#sheet")) return;
+    if (sb2.dataset.ek) { readSheet(); S.edit.kind = sb2.dataset.ek; if (S.edit.kind === "event" && !S.edit.due_date) S.edit.due_date = todayISO(); renderSheet(); return; }
+    if (sb2.dataset.ea) { readSheet(); S.edit.area = sb2.dataset.ea; renderSheet(); return; }
+    const a2 = sb2.dataset.act;
+    if (a2 === "allday") { readSheet(); S.edit.all_day = !S.edit.all_day; renderSheet(); }
+    if (a2 === "cancel") { S.edit = null; render(); }
+    if (a2 === "del") deleteEdit();
+    return;
+  }
+  const ed = e.target.closest("[data-edit]");
+  if (ed && !e.target.closest(".check")) { openEdit(ed.dataset.edit); return; }
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.toast = ""; document.getElementById("main").scrollTop = 0; render(); return; }
   if (b.dataset.toggle) { toggle(b.dataset.toggle); return; }
@@ -375,6 +413,7 @@ document.addEventListener("click", (e) => {
   if (a === "more") { S.more = !S.more; render(); }
   if (a === "logout") { sb.auth.signOut(); }
   if (a === "mic") startMic();
+  if (a === "new") openNew();
 });
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -383,8 +422,9 @@ document.addEventListener("submit", async (e) => {
     if (error) { S.loginErr = "Anmeldung hat nicht geklappt."; render(); }
   }
   if (e.target.id === "inbox") sendToKitty();
+  if (e.target.id === "editform") saveEdit();
 });
-document.addEventListener("keydown", (e) => { if (e.target.id === "dump" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendToKitty(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.edit) { S.edit = null; render(); return; } if (e.target.id === "dump" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendToKitty(); } });
 document.addEventListener("input", (e) => { if (e.target.id === "dump") { e.target.style.height = "24px"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; } });
 
 async function sendToKitty() {
@@ -408,6 +448,89 @@ function startMic() {
   rec.onresult = (ev) => { let s = ""; for (const r of ev.results) s += r[0].transcript; const ta = document.getElementById("dump"); if (ta) { ta.value = (base ? base + " " : "") + s; ta.dispatchEvent(new Event("input", { bubbles: true })); } };
   rec.onend = () => { S.rec = null; render(); };
   S.rec = rec; rec.start(); render();
+}
+
+
+// ---------- Bearbeiten ----------
+const DUR = [15, 30, 45, 60, 90, 120, 180, 240];
+function openEdit(id) {
+  const t = S.tasks.find((x) => x.id === id); if (!t) return;
+  S.edit = { ...t, due_time: t.due_time ? t.due_time.slice(0, 5) : "", due_date: t.due_date || "", confirmDel: false, isNew: false };
+  render();
+}
+function openNew() {
+  S.edit = { id: null, title: "", kind: "event", area: "privat", due_date: S.selDay || todayISO(), due_time: "", duration_min: 60, all_day: false, confirmDel: false, isNew: true };
+  render();
+}
+function renderSheet() {
+  let el = document.getElementById("sheet");
+  if (!S.edit) { if (el) el.remove(); return; }
+  const e = S.edit;
+  const keep = document.activeElement && document.activeElement.id;
+  if (!el) { el = document.createElement("div"); el.id = "sheet"; el.className = "sheetbg"; document.getElementById("app").appendChild(el); }
+  const ev = e.kind === "event";
+  const durs = DUR.includes(+e.duration_min) || !e.duration_min ? DUR : [...DUR, +e.duration_min].sort((a, b) => a - b);
+  const durLabel = (m) => m < 60 ? `${m} Min` : `${String(m / 60).replace(".", ",")} Std`;
+  el.innerHTML = `<form class="sheet" id="editform" role="dialog" aria-label="Eintrag bearbeiten">
+    <div class="grab"></div>
+    <h3>${e.isNew ? "Neuer Termin" : ev ? "Termin bearbeiten" : "Aufgabe bearbeiten"}</h3>
+    <label class="fld"><span>Titel</span><input id="e-title" value="${esc(e.title)}" required></label>
+    <div class="seg" role="group" aria-label="Art"><button type="button" data-ek="event" class="${ev ? "on" : ""}">Termin</button><button type="button" data-ek="task" class="${!ev ? "on" : ""}">Aufgabe</button></div>
+    <div class="seg" role="group" aria-label="Bereich"><button type="button" data-ea="arbeit" class="${e.area === "arbeit" ? "on" : ""}">Arbeit</button><button type="button" data-ea="privat" class="${e.area !== "arbeit" ? "on" : ""}">Privat</button></div>
+    <label class="fld"><span>Datum${ev ? "" : " (leer = irgendwann)"}</span><input id="e-date" type="date" value="${e.due_date}" ${ev ? "required" : ""}></label>
+    ${ev ? `<button type="button" class="tog ${e.all_day ? "on" : ""}" data-act="allday" aria-pressed="${!!e.all_day}">Ganztägig<i></i></button>` : ""}
+    ${ev && !e.all_day ? `<div class="row2"><label class="fld"><span>Beginn</span><input id="e-time" type="time" value="${e.due_time}" required></label>
+      <label class="fld"><span>Dauer</span><select id="e-dur">${durs.map((m) => `<option value="${m}" ${+e.duration_min === m ? "selected" : ""}>${durLabel(m)}</option>`).join("")}</select></label></div>` : ""}
+    ${!ev ? `<label class="fld"><span>Uhrzeit (optional)</span><input id="e-time" type="time" value="${e.due_time}"></label>` : ""}
+    ${e.google_event_id || ev ? `<p class="hint">Änderungen landen auch im Google Kalender „Planer“.</p>` : ""}
+    <div class="btns"><button type="button" class="b-cancel" data-act="cancel">Abbrechen</button><button type="submit" class="b-save" ${e.saving ? "disabled" : ""}>${e.saving ? "Speichert…" : "Speichern"}</button></div>
+    ${e.isNew ? "" : `<button type="button" class="b-del" data-act="del">${e.confirmDel ? "Wirklich löschen?" : "Löschen"}</button>`}
+  </form>`;
+  if (keep) { const k = document.getElementById(keep); if (k) k.focus(); }
+}
+function readSheet() {
+  const e = S.edit, v = (id) => document.getElementById(id)?.value;
+  if (v("e-title") !== undefined) e.title = v("e-title");
+  if (v("e-date") !== undefined) e.due_date = v("e-date");
+  if (v("e-time") !== undefined) e.due_time = v("e-time");
+  if (v("e-dur") !== undefined) e.duration_min = +v("e-dur");
+}
+async function callSync(body) {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    await fetch(SB_URL + "/functions/v1/planner-app-sync", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + session.access_token, apikey: SB_KEY }, body: JSON.stringify(body) });
+  } catch (err) {}
+}
+async function saveEdit() {
+  readSheet();
+  const e = S.edit; if (!e.title.trim()) return;
+  const ev = e.kind === "event";
+  const row = {
+    title: e.title.trim(), kind: e.kind, area: e.area,
+    due_date: e.due_date || null,
+    due_time: ev ? (e.all_day ? null : e.due_time || null) : (e.due_time || null),
+    duration_min: ev && !e.all_day ? (+e.duration_min || 60) : null,
+    all_day: ev ? !!e.all_day : false,
+  };
+  e.saving = true; renderSheet();
+  let id = e.id;
+  if (e.isNew) {
+    const { data } = await sb.from("planner_tasks").insert({ ...row, user_id: S.user.id, source: "app" }).select("id").single();
+    id = data?.id;
+  } else {
+    const wasInGoogle = !!e.google_event_id;
+    await sb.from("planner_tasks").update({ ...row, google_dirty: wasInGoogle && ev }).eq("id", id);
+    if (wasInGoogle && !ev) await callSync({ action: "unlink", id });
+  }
+  if (ev) await callSync({ action: "sync" });
+  S.edit = null; await load();
+}
+async function deleteEdit() {
+  const e = S.edit;
+  if (!e.confirmDel) { e.confirmDel = true; readSheet(); renderSheet(); return; }
+  await callSync({ action: "delete", id: e.id });
+  S.tasks = S.tasks.filter((x) => x.id !== e.id);
+  S.edit = null; render(); load();
 }
 
 // ---------- Start ----------
