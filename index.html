@@ -160,6 +160,12 @@ const SB_URL = "https://cnyrvstjjrmbastmihkn.supabase.co";
 const SB_KEY = "sb_publishable_zohF9kykB-3p8ATtSimzUA_xwSyBU-p";
 const FN_URL = SB_URL + "/functions/v1/planner-telegram";
 const sb = supabase.createClient(SB_URL, SB_KEY);
+// Haushaltsplan liegt im Projekt "Weight": eigener Client mit eigenem Login-Speicher
+const HB_URL = "https://kpxsnjrdrawjmsdcefxz.supabase.co";
+const HB_KEY = "sb_publishable_0GkNPLFsZ3rN3UeBEC2lRA_2zS5UYgx";
+const hb = supabase.createClient(HB_URL, HB_KEY, { auth: { storageKey: "planer-haushalt-auth" } });
+const HH = { user: null, hid: null, tasks: [], checks: [], start: null, chan: null, err: "", show: false };
+const HOUSE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C9CBD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Haushalt" style="flex-shrink:0"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
 const TZ = "Europe/Berlin";
 const W = "#9DB4D8", P = "#F4B6C6";
 const CAT = `<svg width="40" height="40" viewBox="0 0 48 48" role="img" aria-label="Katze"><path d="M37 40 C46 40 46 30 41 29" stroke="#E9E6EA" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="36" rx="12" ry="9" fill="#E9E6EA"/><path d="M11 22 L10 7 L19 13 Q24 11.5 29 13 L38 7 L37 22 Q37 31 24 31 Q11 31 11 22 Z" fill="#F2F0F3"/><path d="M12.3 10 L13 17 L17 13.6 Z" fill="#F4B6C6"/><path d="M35.7 10 L35 17 L31 13.6 Z" fill="#F4B6C6"/><path d="M17 21 q2 -2 4 0" stroke="#2A2B2F" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M27 21 q2 -2 4 0" stroke="#2A2B2F" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M22.8 24.2 L25.2 24.2 L24 25.6 Z" fill="#E58AA6"/><path d="M24 25.6 q-1.6 2 -3.2 0.8 M24 25.6 q1.6 2 3.2 0.8" stroke="#8A7E86" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="15.5" cy="25" r="1.8" fill="#F4B6C6" opacity="0.55"/><circle cx="32.5" cy="25" r="1.8" fill="#F4B6C6" opacity="0.55"/><path d="M19 44 q0 -4 2.5 -4 q2.5 0 2.5 4 M24 44 q0 -4 2.5 -4 q2.5 0 2.5 4" fill="#F2F0F3"/></svg>`, CAT_SLEEP = `<svg width="40" height="40" viewBox="0 0 48 48" role="img" aria-label="Katze"><path d="M37 40 C46 40 46 30 41 29" stroke="#E9E6EA" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="36" rx="12" ry="9" fill="#E9E6EA"/><path d="M11 22 L10 7 L19 13 Q24 11.5 29 13 L38 7 L37 22 Q37 31 24 31 Q11 31 11 22 Z" fill="#F2F0F3"/><path d="M12.3 10 L13 17 L17 13.6 Z" fill="#F4B6C6"/><path d="M35.7 10 L35 17 L31 13.6 Z" fill="#F4B6C6"/><path d="M17 21.5 h4 M27 21.5 h4" stroke="#2A2B2F" stroke-width="1.6" stroke-linecap="round"/><path d="M22.8 24.2 L25.2 24.2 L24 25.6 Z" fill="#E58AA6"/><path d="M24 25.6 q-1.6 2 -3.2 0.8 M24 25.6 q1.6 2 3.2 0.8" stroke="#8A7E86" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="15.5" cy="25" r="1.8" fill="#F4B6C6" opacity="0.55"/><circle cx="32.5" cy="25" r="1.8" fill="#F4B6C6" opacity="0.55"/><path d="M19 44 q0 -4 2.5 -4 q2.5 0 2.5 4 M24 44 q0 -4 2.5 -4 q2.5 0 2.5 4" fill="#F2F0F3"/></svg>`, CAT_CURL = `<svg width="58" height="41" viewBox="0 0 56 40" role="img" aria-label="Katze schläft eingerollt"><ellipse cx="31" cy="29" rx="21" ry="10" fill="#E9E6EA"/><path d="M51 29 C55 38 38 41 22 37" stroke="#DCD8DD" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M8 22 L7.5 11 L14 16 Q17 15 20 16 L26.5 11 L26 22 Q26 33 17 33 Q8 33 8 22 Z" fill="#F2F0F3"/><path d="M9 13.5 L9.5 18 L12.5 16 Z" fill="#F4B6C6"/><path d="M25 13.5 L24.5 18 L21.5 16 Z" fill="#F4B6C6"/><path d="M11.5 24 q2 1.5 4 0 M18.5 24 q2 1.5 4 0" stroke="#2A2B2F" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M16 27 L18 27 L17 28.2 Z" fill="#E58AA6"/><text x="33" y="10" font-family="Manrope, sans-serif" font-size="7" font-weight="700" fill="#F4B6C6">z</text><text x="39" y="5.5" font-family="Manrope, sans-serif" font-size="5.5" font-weight="700" fill="#F4B6C6" opacity="0.7">z</text></svg>`;
@@ -260,7 +266,8 @@ function looseList(all) {
   const list = S.tasks.filter((x) => x.kind === "task" && !x.due_time && (x.repeat
     ? x.status === "open" && occursOn(x, t)
     : ((x.due_date && x.due_date <= t) || !x.due_date) && (x.status === "open" || doneToday(x))));
-  const rank = (x) => (isDone(x, t) ? 9 : x.repeat ? 1 : !x.due_date ? 3 : x.due_date < t ? 0 : 1);
+  list.push(...hhToday());
+  const rank = (x) => (isDone(x, t) ? 9 : x.hh ? 2 : x.repeat ? 1 : !x.due_date ? 3 : x.due_date < t ? 0 : 1);
   list.sort((a, b) => rank(a) - rank(b));
   return all ? list : list;
 }
@@ -302,6 +309,7 @@ function renderHeute() {
   const cat = catHTML();
   const rows = shown.map((x) => {
     const d = isDone(x, t), od = !d && !x.repeat && x.due_date && x.due_date < t;
+    if (x.hh) return `<div class="lrow">${HOUSE}<span class="tt ${d ? "strike" : ""}">${esc(x.title)}</span><button class="check ${d ? "done" : ""}" data-hh="${esc(x.hh.id)}" aria-label="Im Haushaltsplan stempeln"><span>${d ? TICK : ""}</span></button></div>`;
     return `<div class="lrow"><span class="dot" style="background:${color(x)}"></span><span class="tt ${d ? "strike" : ""}" data-edit="${x.id}">${esc(x.title)}${repMark(x)}</span>${od ? `<span class="od">überfällig</span>` : ""}<button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button></div>`;
   }).join("") || `<div class="lrow"><span class="tt" style="color:var(--muted)">Nichts offen. Schön!</span></div>`;
   const more = loose.length > 3 ? `<button class="more" data-act="more" aria-expanded="${S.more}">${S.more ? "Weniger anzeigen" : `+${loose.length - 3} weitere`}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:${S.more ? "rotate(180deg)" : "none"}"><path d="M6 9l6 6 6-6"/></svg></button>` : "";
@@ -348,8 +356,25 @@ function renderAufgaben() {
       <div>${today.map(row).join("") || `<p class="empty" style="padding:10px 0">Für heute ist nichts offen.</p>`}</div>
       <p class="donetxt">${nDone === 1 ? "1 Sache" : nDone + " Sachen"} heute schon erledigt</p>
     </div>
+    ${hhSection()}
     <div class="groups">${groups.map(([n, items]) => `<div class="grp ${S.open[n] ? "open" : ""}"><button data-group="${n}" aria-expanded="${!!S.open[n]}">${n}${CHEV}</button>${S.open[n] ? `<div style="padding-bottom:8px">${items.map(grow).join("")}</div>` : ""}</div>`).join("")}</div>
     <button class="logout" data-act="logout">Abmelden</button>`;
+}
+
+function hhSection() {
+  if (!HH.user) {
+    if (!HH.show) return `<button class="addbtn" data-act="hhshow" style="align-self:flex-start">${HOUSE} Haushaltsplan verbinden</button>`;
+    return `<form id="hhlogin" class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:13px;color:var(--muted)">Login vom Haushaltsplan (gleich wie Food- und Weight-Tracker)</span>
+      <label for="hem" class="sr">E-Mail</label><input id="hem" type="email" autocomplete="username" placeholder="E-Mail" required style="background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:12px">
+      <label for="hpw" class="sr">Passwort</label><input id="hpw" type="password" autocomplete="current-password" placeholder="Passwort" required style="background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:12px">
+      ${HH.err ? `<p class="err">${esc(HH.err)}</p>` : ""}
+      <button type="submit" class="b-save" style="min-height:44px;border:0;border-radius:10px;font-weight:700">Verbinden</button></form>`;
+  }
+  const items = hhToday();
+  const t = todayISO();
+  return `<div style="display:flex;flex-direction:column;gap:6px"><div class="secthead"><h2 style="display:flex;align-items:center;gap:8px">${HOUSE.replace('width="13" height="13"', 'width="16" height="16"')}Haushalt</h2><span class="note" style="font-size:12px;color:#8A8E96">zählt für Mochi</span></div>
+    <div>${items.map((x) => { const d = x.status === "done"; return `<div class="trow"><button class="check ${d ? "done" : ""}" data-hh="${esc(x.hh.id)}" aria-label="Stempeln"><span>${d ? TICK : ""}</span></button><span class="tt ${d ? "strike" : ""}">${esc(x.title)}</span><span class="note">${{ daily: "heute", weekly: "Woche", monthly: "Monat" }[x.hh.freq]}</span></div>`; }).join("") || `<p class="empty" style="padding:8px 0">Im Haushalt ist für dich gerade nichts offen.</p>`}</div></div>`;
 }
 
 // ---------- Kalender ----------
@@ -422,6 +447,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.toast = ""; document.getElementById("main").scrollTop = 0; render(); return; }
   if (b.dataset.toggle) { toggle(b.dataset.toggle); return; }
+  if (b.dataset.hh) { hhToggle(b.dataset.hh); return; }
   if (b.dataset.filter) { S.filter = b.dataset.filter; render(); return; }
   if (b.dataset.group) { S.open[b.dataset.group] = !S.open[b.dataset.group]; render(); return; }
   if (b.dataset.day) { S.selDay = S.selDay === b.dataset.day ? null : b.dataset.day; render(); return; }
@@ -431,6 +457,7 @@ document.addEventListener("click", (e) => {
   if (a === "logout") { sb.auth.signOut(); }
   if (a === "mic") startMic();
   if (a === "new") openNew();
+  if (a === "hhshow") { HH.show = true; render(); }
 });
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -440,6 +467,7 @@ document.addEventListener("submit", async (e) => {
   }
   if (e.target.id === "inbox") sendToKitty();
   if (e.target.id === "editform") saveEdit();
+  if (e.target.id === "hhlogin") hhLogin(document.getElementById("hem").value.trim(), document.getElementById("hpw").value);
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.edit) { S.edit = null; render(); return; } if (e.target.id === "dump" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendToKitty(); } });
 document.addEventListener("change", (e) => { if (e.target.id === "e-rep" && S.edit) { readSheet(); renderSheet(); } });
@@ -557,16 +585,89 @@ async function deleteEdit() {
   S.edit = null; render(); load();
 }
 
+
+// ---------- Haushaltsplan ----------
+const hpad = (n) => String(n).padStart(2, "0");
+const hDay = (d = new Date()) => `${d.getFullYear()}-${hpad(d.getMonth() + 1)}-${hpad(d.getDate())}`;
+const hMonth = (d = new Date()) => `${d.getFullYear()}-${hpad(d.getMonth() + 1)}`;
+const hWeekday = (d = new Date()) => (d.getDay() + 6) % 7 + 1;
+const hWeekOfMonth = (d = new Date()) => Math.min(4, Math.ceil(d.getDate() / 7));
+function hIsoWeek(d = new Date()) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return `${t.getUTCFullYear()}-W${hpad(Math.ceil(((t - y0) / 86400000 + 1) / 7))}`;
+}
+const hPeriod = (t) => (t.freq === "daily" ? hDay() : t.freq === "weekly" ? hIsoWeek() : hMonth());
+async function hhLoad() {
+  const { data: { session } } = await hb.auth.getSession();
+  HH.user = session?.user || null;
+  if (!HH.user) { render(); return; }
+  if (!HH.hid) {
+    const { data: m } = await hb.from("household_members").select("household_id").eq("user_id", HH.user.id).limit(1).maybeSingle();
+    HH.hid = m?.household_id || null;
+    if (!HH.hid) { HH.err = "Kein Haushalt gefunden."; render(); return; }
+    const { data: h } = await hb.from("households").select("created_at").eq("id", HH.hid).maybeSingle();
+    HH.start = h?.created_at ? hDay(new Date(h.created_at)) : null;
+  }
+  const since = new Date(); since.setDate(since.getDate() - 40);
+  const [t, c] = await Promise.all([
+    hb.from("hh_tasks").select("id,title,section,freq,points,default_who,day,week,active").eq("household_id", HH.hid).eq("active", true),
+    hb.from("hh_checks").select("id,task_id,period,done_by,checked_at").eq("household_id", HH.hid).gte("checked_at", since.toISOString()),
+  ]);
+  HH.tasks = t.data || []; HH.checks = c.data || [];
+  if (!HH.chan) HH.chan = hb.channel("hh").on("postgres_changes", { event: "*", schema: "public", table: "hh_checks", filter: `household_id=eq.${HH.hid}` }, () => hhLoad()).subscribe();
+  render();
+}
+// Meine (und "wer kann") Haushaltsaufgaben, die heute dran sind. Von anderen erledigte fallen raus.
+function hhToday() {
+  if (!HH.user || !HH.hid) return [];
+  const me = HH.user.id, now = new Date(), wd = hWeekday(now), wom = hWeekOfMonth(now);
+  const out = [];
+  for (const t of HH.tasks) {
+    if (!(t.default_who === me || t.default_who === "any")) continue;
+    if (t.freq === "weekly" && !(t.day && wd >= t.day)) continue;
+    if (t.freq === "monthly" && !(t.week && wom >= t.week)) continue;
+    if (!["daily", "weekly", "monthly"].includes(t.freq)) continue;
+    const c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
+    if (c && !(c.done_by || []).includes(me)) continue;
+    if (c && hDay(new Date(c.checked_at)) !== hDay()) continue; // frueher in der Woche selbst erledigt: ausblenden
+    out.push({ id: "hh:" + t.id, hh: t, check: c || null, title: t.title, kind: "task", area: "privat", status: c ? "done" : "open", due_date: null, due_time: null });
+  }
+  return out;
+}
+async function hhToggle(taskId) {
+  const t = HH.tasks.find((x) => x.id === taskId); if (!t) return;
+  const c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
+  if (c) {
+    if (!(c.done_by || []).includes(HH.user.id)) return;
+    HH.checks = HH.checks.filter((x) => x !== c); render();
+    await hb.from("hh_checks").delete().eq("id", c.id);
+  } else {
+    const row = { household_id: HH.hid, task_id: t.id, period: hPeriod(t), done_by: [HH.user.id], points: Number(t.points) };
+    HH.checks.push({ ...row, id: "tmp", checked_at: new Date().toISOString() });
+    react("happy"); checkAllDone(); render();
+    const { error } = await hb.from("hh_checks").insert(row);
+    if (error && !/duplicate|unique/i.test(error.message)) { S.toast = "Haushalt: Stempeln hat nicht geklappt."; }
+  }
+  hhLoad();
+}
+async function hhLogin(email, pw) {
+  const { error } = await hb.auth.signInWithPassword({ email, password: pw });
+  HH.err = error ? "Anmeldung beim Haushaltsplan hat nicht geklappt." : "";
+  if (!error) { HH.show = false; await hhLoad(); } else render();
+}
+
 // ---------- Start ----------
 (function init() {
   const t = todayISO(); S.calY = +t.slice(0, 4); S.calM = +t.slice(5, 7) - 1; S.selDay = t;
   sb.auth.onAuthStateChange((_ev, session) => {
     const was = !!S.user; S.user = session?.user || null;
-    if (S.user && !was) { load().then(morningStretch); sb.channel("tasks").on("postgres_changes", { event: "*", schema: "public", table: "planner_tasks" }, () => load()).subscribe(); }
+    if (S.user && !was) { load().then(morningStretch); hhLoad(); sb.channel("tasks").on("postgres_changes", { event: "*", schema: "public", table: "planner_tasks" }, () => load()).subscribe(); }
     render();
   });
   setInterval(() => { if (S.user && S.tab === "heute") render(); }, 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.user) { load(); morningStretch(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.user) { load(); hhLoad(); morningStretch(); } });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>
