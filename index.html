@@ -136,9 +136,9 @@ nav button{min-width:56px!important;font-size:11px!important}
 .trow .tt{flex:1;font-size:16px}
 .trow .note{font-size:12px;color:#8A8E96}
 .donetxt{margin:0;font-size:13px;color:#C99AA9}
-.groups{border-top:1px solid #2C2E33}
-.grp{border-bottom:1px solid #2C2E33}
-.grp>button{width:100%;min-height:50px;display:flex;align-items:center;justify-content:space-between;padding:0;border:0;background:transparent;color:#C9CBD1;font-size:15px;font-weight:600;cursor:pointer}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px 0 14px}.grp.open{grid-column:1/-1;border-color:#5A3A46}
+.grp>button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0;border:0;background:transparent;color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
 .grp svg{transition:transform .2s}
 .grp.open>button svg{transform:rotate(90deg)}
 .grow{display:flex;align-items:center;gap:12px;min-height:42px}
@@ -546,7 +546,7 @@ function renderAufgaben() {
   const pass = (x) => S.filter === "Alle" || (S.filter === "Arbeit") === (x.area === "arbeit");
   const tasks = S.tasks.filter((x) => x.kind === "task" && pass(x));
   const today = tasks.filter((x) => x.repeat ? x.status === "open" && occursOn(x, t) : x.due_date && x.due_date <= t && (x.status === "open" || doneToday(x)));
-  today.sort((a, b) => isDone(a, t) - isDone(b, t));
+  today.sort((a, b) => isDone(a, t) - isDone(b, t) || (b.top3_date === t) - (a.top3_date === t));
   const nDone = S.tasks.filter(doneToday).length + S.tasks.filter((x) => x.repeat && (x.done_dates || []).includes(t)).length;
   const open = tasks.filter((x) => x.status === "open" && !x.repeat);
   const groups = [
@@ -579,7 +579,7 @@ function renderAufgaben() {
       <div>${today.map(row).join("") || `<p class="empty" style="padding:10px 0">Für heute ist nichts offen.</p>`}</div>
       <p class="donetxt">${nDone === 1 ? "1 Sache" : nDone + " Sachen"} heute schon erledigt</p>
     </div>
-    <div class="groups">${groups.map(([n, items]) => `<div class="grp ${S.open[n] ? "open" : ""}"><button data-group="${n}" aria-expanded="${!!S.open[n]}">${n}${CHEV}</button>${S.open[n] ? `<div style="padding-bottom:8px">${items.map(grow).join("")}</div>` : ""}</div>`).join("")}</div>
+    <div class="groups">${groups.map(([n, items]) => `<div class="grp ${S.open[n] ? "open" : ""}"><button data-group="${n}" aria-expanded="${!!S.open[n]}"><span>${n}</span><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)">${items.length}${CHEV}</span></button>${S.open[n] ? `<div style="padding-bottom:8px">${items.map(grow).join("")}</div>` : ""}</div>`).join("")}</div>
     <button class="logout" data-act="logout">Abmelden</button>`;
 }
 
@@ -602,6 +602,7 @@ function hhSection() {
 // ---------- Kalender ----------
 function renderKalender() {
   const t = todayISO(), y = S.calY, m = S.calM;
+  if (!S.selDay) S.selDay = t;
   const first = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;
   const len = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   const key = (d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
