@@ -39,7 +39,7 @@ class MainActivity : AppCompatActivity() {
     private fun draw() {
         box.removeAllViews()
         box.addView(txt("Health Brücke", 28f))
-        box.addView(txt("Holt Schritte, Schlaf, Kalorienverbrauch, Ruhepuls, Wasser, Training und Gewicht aus Health Connect und schickt sie an deinen Planer.", 14f, Color.parseColor("#A9ACB3")))
+        box.addView(txt("Gleicht Health Connect mit deinen Apps ab: Schritte, Schlaf, Puls, Training, Zyklus und Waage kommen in den Planer. Essen, Wasser und Gewicht von Hand gehen zurück an Samsung Health.", 14f, Color.parseColor("#A9ACB3")))
         if (!Health.available(this)) { box.addView(txt("Health Connect ist auf diesem Gerät nicht verfügbar.")); return }
         if (!Supa.loggedIn(this)) {
             val em = field("E-Mail", false); val pw = field("Passwort", true)

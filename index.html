@@ -355,9 +355,9 @@ async function ckLoad() {
 }
 async function addWater(ml) {
   if (!HH.user) return;
-  const cur = CK.h?.water_ml || 0, v = Math.max(0, cur + ml);
-  CK.h = { ...(CK.h || {}), water_ml: v }; render();
-  await hb.from("health_daily").upsert({ user_id: HH.user.id, date: todayISO(), water_ml: v, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
+  const cur = CK.h?.water_app_ml || 0, v = Math.max(0, cur + ml);
+  CK.h = { ...(CK.h || {}), water_app_ml: v }; render();
+  await hb.from("health_daily").upsert({ user_id: HH.user.id, date: todayISO(), water_app_ml: v, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
 }
 function ring(frac, col) {
   const r = 15, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
@@ -366,7 +366,7 @@ function ring(frac, col) {
 function renderCockpit() {
   if (!HH.user) return "";
   if (!CK.loaded) return `<div class="ck" aria-busy="true">${"<div class='kt' style='height:86px'></div>".repeat(4)}</div>`;
-  const h = CK.h || {}, water = h.water_ml || 0, steps = h.steps, sleep = CK.sleep;
+  const h = CK.h || {}, water = Math.max(h.water_ml || 0, h.water_app_ml || 0), steps = h.steps, sleep = CK.sleep;
   const kc = Math.round(CK.kcal || 0), kcOver = CK.goal && kc > CK.goal;
   const fmtSleep = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
   const tile = (frac, col, val, lbl, extra = "") => `<div class="kt" ${extra}>${ring(frac, col)}<b>${val}</b><small>${lbl}</small></div>`;

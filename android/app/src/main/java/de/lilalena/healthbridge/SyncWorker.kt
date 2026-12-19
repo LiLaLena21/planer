@@ -19,6 +19,7 @@ class SyncWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             if (!Supa.loggedIn(c)) return "Nicht angemeldet"
             val days = Health.read(c, 3)
             val msg = Supa.push(c, days)
+            runCatching { Health.writeBack(c, 3) }.onFailure { Supa.setLast(c, "Zurückschreiben: ${it.message}") }
             val t = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM. HH:mm"))
             Supa.setLast(c, if (msg == "ok") "$t Uhr" else "$t Uhr: $msg")
             return msg

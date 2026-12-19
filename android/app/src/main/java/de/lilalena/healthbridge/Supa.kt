@@ -49,6 +49,16 @@ object Supa {
         return j.getString("access_token")
     }
 
+    /** Liest Zeilen per REST (RLS sorgt dafür, dass nur eigene Daten kommen). */
+    fun get(c: Context, path: String): JSONArray? {
+        val tok = accessToken(c) ?: return null
+        val con = URL(URL_BASE + "/rest/v1/" + path).openConnection() as HttpURLConnection
+        con.connectTimeout = 20000; con.readTimeout = 30000
+        con.setRequestProperty("apikey", KEY); con.setRequestProperty("Authorization", "Bearer $tok")
+        if (con.responseCode != 200) return null
+        return JSONArray(con.inputStream.bufferedReader().readText())
+    }
+
     fun push(c: Context, days: JSONArray): String {
         val tok = accessToken(c) ?: return "Login abgelaufen, bitte neu anmelden."
         val (code, txt) = post("/rest/v1/rpc/health_sync", JSONObject().put("days", days).toString(), tok)
