@@ -209,6 +209,12 @@ h1{background:linear-gradient(90deg,#F5F5F7 40%,#F4B6C6);-webkit-background-clip
 .minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .mini{display:flex;flex-direction:column;gap:1px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 9px;color:var(--text);font:inherit;cursor:pointer;min-width:0}
 .mini .hl{font-size:9px}.mini b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini small{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.daybar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:-6px}
+.daybar .daylbl{flex:1;border:0;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--text);font:inherit;font-weight:700;font-size:14px;padding:8px 12px;cursor:pointer}
+.daybar .daylbl small{display:block;font-size:11px;font-weight:500;color:var(--pink)}
+.daybar .navbtn:disabled{opacity:.3}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 </style>
 </head>
 <body>
@@ -389,6 +395,7 @@ function renderStart() {
       <div style="display:flex;flex-direction:column;gap:2px"><p class="sub">${longDate(t)}</p><h1>${greet}</h1></div>
       ${HH.user ? `<button class="chip" data-act="place" aria-label="Arbeitsort wechseln"><span class="dot" style="background:${office ? "var(--blue)" : "#A8D5BA"}"></span>${office ? "Büro" : "Homeoffice"}</button>` : ""}
     </div>
+    ${dayBar()}
     <section class="hero">
       <div id="kitty-slot"></div>
       ${askDarts ? `<div class="btnrow"><button class="btnp" data-act="dartsyes">Ja, Darts heute mit Pascal</button><button class="btng" data-act="dartsno">Heute nicht</button></div>` : ""}
@@ -453,11 +460,11 @@ async function saveDay(patch) {
   await hb.from("day_info").upsert({ user_id: HH.user.id, date: todayISO(), place: DAY.place, darts: DAY.darts, mood: DAY.mood ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
   if (HH.hid && "place" in patch) { const a = await hb.rpc("hh_assign_today", { p_hid: HH.hid }); if (!a.error) { HH.assign = a.data; render(); } }
 }
-function cycleInfo() {
-  const c = CK.cycles; if (!c.length) return {};
+function cycleInfo(at) {
+  const c = (CK.cycles || []).filter((x) => !at || x <= at); if (!c.length) return {};
   const diffs = []; for (let i = 0; i < c.length - 1; i++) diffs.push(Math.round((Date.parse(c[i]) - Date.parse(c[i + 1])) / 86400000));
   const ok = diffs.filter((x) => x >= 20 && x <= 40), len = ok.length ? Math.round(ok.reduce((a, b) => a + b, 0) / ok.length) : 28;
-  const day = Math.round((Date.parse(todayISO()) - Date.parse(c[0])) / 86400000) + 1;
+  const day = Math.round((Date.parse(at || todayISO()) - Date.parse(c[0])) / 86400000) + 1;
   const ov = len - 14;
   const phase = day <= 5 ? "Periode" : day < ov - 1 ? "Follikelphase" : day <= ov + 1 ? "Eisprung" : "Lutealphase";
   const TIPS = {
@@ -495,7 +502,7 @@ function renderGesundheit() {
       <b style="font-size:15px">${cy.phase}</b>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><span style="font-size:12px;color:#C9CBD1;line-height:1.45"><b style="display:block;color:var(--text)">Was sein kann</b>${cy.tips[0]}</span><span style="font-size:12px;color:#C9CBD1;line-height:1.45"><b style="display:block;color:var(--text)">Was dir guttun könnte</b>${cy.tips[1]}</span></div>
     </div>` : "";
-  return `<h1>Gesundheit</h1>
+  return `<h1>Gesundheit</h1>${dayBar()}
     <div class="hcard" style="gap:12px">
       <div style="display:flex;align-items:center;gap:16px">${ringSVG([[62, kc / CK.goal, "#F4B6C6", "#3A2E33"], [46, water / 2000, "#9DB4D8", "#2B3138"], [30, ((steps || 0) / 8000 + run / 30) / 2, "#A8D5BA", "#2A332D"]])}
         <div style="display:flex;flex-direction:column;gap:8px">
@@ -562,7 +569,7 @@ function renderHaushalt() {
   const row = ({ t, c }) => { const d = !!c, by = d ? c.done_by || [] : [], meIn = by.includes(me), both = by.length > 1; const who = !d ? "offen" : both ? "ihr beide" : meIn ? "du" : "Pascal", col = !d ? "var(--dim)" : both ? "#C3B1E1" : meIn ? "var(--pink)" : "var(--blue)";
     return `<button class="trow" data-hh="${esc(t.id)}" aria-label="${esc(t.title)}: ${who}, antippen zum Wechseln" style="width:100%;border:0;border-top:1px solid #3D3238;background:none;color:inherit;font:inherit;text-align:left;padding:0 8px 0 0;cursor:pointer"><span class="check ${d ? "done" : ""}"><span style="${d ? `background:${col};border-color:${col}` : ""}">${d ? TICK : ""}</span></span><span class="tt ${d ? "strike" : ""}" style="font-size:14px">${esc(t.title)}<small style="display:block;font-size:11px;color:${col};text-decoration:none;font-weight:700">${who}</small></span><span style="font-size:12px;font-weight:700;color:#F2C878">+${t.points}</span></button>`; };
   const sec = (key, name, col, list) => { const done = list.filter((x) => x.c).length, open = S.hhOpen === key; return `<div class="hsec"><button data-hhsec="${key}" aria-expanded="${open}"><span class="dot" style="background:${col}"></span><span style="flex:1;text-align:left;font-size:15px;font-weight:700">${name}</span><span style="font-size:12px;color:var(--muted)">${done} von ${list.length}</span>${CHEV.replace("<svg", `<svg style="transform:${open ? "rotate(90deg)" : "none"}"`)}</button>${open ? `<div style="padding:0 6px 6px 14px">${list.map(row).join("")}</div>` : ""}</div>`; };
-  return `<div style="display:flex;align-items:flex-end;justify-content:space-between"><h1>Haushalt</h1><a href="https://lilalena21.github.io/haushaltsplan/" target="_blank" rel="noopener" class="chip" style="text-decoration:none">Mochi öffnen</a></div>
+  return `<div style="display:flex;align-items:flex-end;justify-content:space-between"><h1>Haushalt</h1><a href="https://lilalena21.github.io/haushaltsplan/" target="_blank" rel="noopener" class="chip" style="text-decoration:none">Mochi öffnen</a></div>${dayBar()}
     <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:12px"><div style="width:58px;height:54px;flex-shrink:0">${PANDA}</div><div style="flex:1"><span class="hl">DIESE WOCHE</span><b style="display:block;font-size:14px">${say}</b></div></div>
       ${[["Lena", mine, "var(--pink)"], ["Pascal", other, "var(--blue)"]].map(([n, p, c]) => `<div style="display:flex;align-items:center;gap:10px"><span style="width:50px;font-size:13px;font-weight:700">${n}</span><div class="bar" style="height:14px"><i style="width:${Math.min(100, p / max * 100)}%;background:${c}"></i></div><b style="width:30px;text-align:right">${p}</b></div>`).join("")}
@@ -599,7 +606,7 @@ function renderAufgaben() {
       <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="hl" style="color:var(--pink)">DEIN KIRSCHZWEIG</span><span style="font-size:13px;color:#C9CBD1"><b style="color:var(--text);font-size:16px">${wk}</b> / 20 diese Woche</span></div>
       <svg width="100%" height="70" viewBox="0 0 350 80" role="img" aria-label="Kirschzweig mit ${Math.min(20, wk)} Blüten"><path d="M0 60 C60 52 110 58 170 44 C220 33 270 36 350 18" stroke="#5A464C" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M120 54 C125 40 135 30 150 24 M230 38 C238 26 250 18 266 14 M60 56 C62 66 70 70 80 72" stroke="#5A464C" stroke-width="3" fill="none" stroke-linecap="round"/>${P.map(([x, y], i) => i < wk ? `<g transform="translate(${x} ${y}) rotate(${i * 37 % 72}) scale(${0.85 + (i * 13 % 5) / 20})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-5.2" rx="4.2" ry="5.6" fill="#F7C6D4" stroke="#E79AB2" stroke-width=".6" transform="rotate(${a})"/>`).join("")}<circle r="2.6" fill="#FBE3EA"/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="0" cy="-2.6" r=".9" fill="#E9B44C" transform="rotate(${a + 36})"/>`).join("")}</g>` : `<g transform="translate(${x} ${y}) rotate(${i * 41 % 90 - 45})"><ellipse rx="2.6" ry="3.8" fill="#C97F95"/><path d="M0 3.5 L0 6" stroke="#5A464C" stroke-width="1.2"/></g>`).join("")}</svg>
       <span style="font-size:13px;color:#C9CBD1">${wk >= 20 ? "Voll erblüht! Was für eine Woche." : "Jede erledigte Aufgabe lässt eine Blüte aufgehen."}</span></div>`;
-  return `<h1>Aufgaben</h1>
+  return `<h1>Aufgaben</h1>${dayBar()}
     ${branch}
     <form class="inbox" id="inbox">
       <label for="dump" class="sr">Neue Aufgaben</label>
@@ -710,6 +717,73 @@ function renderDashboard() {
     ${tile("10/20/13/25", "SERIEN", "var(--pink)", `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center">${[["Wasser", sW, "#9DB4D8"], ["Kalorien", sK, "#F4B6C6"], ["Laufband", sR, "#A8D5BA"]].map(([n, v, c]) => `<div><b style="font-size:22px;color:${c}">${v}</b><span style="display:block;font-size:11px;color:var(--muted)">${n}</span></div>`).join("")}</div>`)}
   </div>`;
 }
+
+// ---------- Zurückblättern (Start, Aufgaben, Gesundheit, Haushalt) ----------
+const PAST_MAX = 34;
+function dayBar() {
+  const d = S.past || todayISO(), back = Math.round((Date.parse(todayISO()) - Date.parse(d)) / 86400000);
+  const lbl = !S.past ? "Heute" : back === 1 ? "Gestern" : longDate(d);
+  return `<div class="daybar"><button class="navbtn" data-pday="-1" aria-label="Tag zurück" ${back >= PAST_MAX ? "disabled" : ""}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="daylbl" data-pday="0">${lbl}${S.past ? ` <small>zurück zu heute</small>` : ""}</button>
+    <button class="navbtn" data-pday="1" aria-label="Tag vor" ${S.past ? "" : "disabled"}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+}
+function pastDay(step) {
+  if (step === 0) { S.past = null; render(); return; }
+  const cur = S.past || todayISO(), d = new Date(cur + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + step);
+  const iso = d.toISOString().slice(0, 10);
+  S.past = iso >= todayISO() ? null : iso; render();
+}
+const dayOf = (iso) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date(iso));
+const doneOn = (x, d) => x.repeat ? (x.done_dates || []).includes(d) : x.status === "done" && x.done_at && dayOf(x.done_at) === d;
+function pastHealthData(d) {
+  const h = (CK.days || []).find((x) => x.date === d) || {}, kc = Math.round((CK.kcalDays || {})[d] || 0), goal = CK.goal || 1400;
+  const water = Math.max(h.water_ml || 0, h.water_app_ml || 0), run = Math.max(h.treadmill_min || 0, h.exercise_min || 0);
+  const w = (CK.weights || []).filter((x) => x.date <= d).slice(-1)[0];
+  return { h, kc, goal, exc: CK.exc?.has(d), water, run, w, cy: cycleInfo(d) };
+}
+const pcard = (label, col, val, sub) => `<div class="hcard" style="gap:4px"><span class="hl" style="color:${col}">${label}</span><b style="font-size:20px">${val}</b><span style="font-size:12px;color:var(--muted)">${sub}</span></div>`;
+function pastHealth(d) {
+  const x = pastHealthData(d), fmt = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  if (!CK.loaded) return `<p class="empty">Lade…</p>`;
+  return `<div class="grid2">
+    ${pcard("ESSEN", "var(--pink)", x.kc ? x.kc + " kcal" : "–", x.exc ? "Ausnahmetag 🎉" : x.kc ? (x.kc <= x.goal ? `${x.goal - x.kc} unter Ziel ✓` : `${x.kc - x.goal} über Ziel`) : "nichts eingetragen")}
+    ${pcard("WASSER", "var(--blue)", (x.water / 1000).toFixed(2).replace(".", ",") + " l", x.water >= 2000 ? "Ziel geschafft ✓" : "Ziel 2 l")}
+    ${pcard("BEWEGUNG", "#A8D5BA", x.h.steps != null ? x.h.steps.toLocaleString("de-DE") + " Schritte" : "–", `${x.run} Min Training${x.run >= 30 ? " ✓" : ""}`)}
+    ${pcard("SCHLAF", "#C3B1E1", x.h.sleep_min ? fmt(x.h.sleep_min) : "–", x.h.sleep_deep_min ? `Tief ${fmt(x.h.sleep_deep_min)}` : "")}
+    ${pcard("GEWICHT", "#F2C878", x.w ? String(x.w.kg).replace(".", ",") + " kg" : "–", x.w && x.w.date !== d ? `zuletzt gewogen am ${+x.w.date.slice(8)}.${+x.w.date.slice(5, 7)}.` : x.w ? "an dem Tag gewogen" : "")}
+    ${pcard(x.cy.day ? `ZYKLUS · TAG ${x.cy.day}` : "ZYKLUS", "var(--pink)", x.cy.phase || "–", x.h.active_kcal ? `${Math.round(x.h.active_kcal)} aktive kcal` : "")}
+  </div>`;
+}
+function pastTasks(d) {
+  const done = S.tasks.filter((x) => x.kind === "task" && doneOn(x, d)), top = S.tasks.filter((x) => x.top3_date === d);
+  const missed = S.tasks.filter((x) => x.kind === "task" && !x.repeat && x.due_date === d && !doneOn(x, d));
+  const ev = S.tasks.filter((x) => x.kind === "event" && occursOn(x, d));
+  const li = (x, ok) => `<div class="trow"><span class="check ${ok ? "done" : ""}"><span>${ok ? TICK : ""}</span></span><span class="tt ${ok ? "strike" : ""}">${top.includes(x) ? "★ " : ""}${esc(x.title)}</span></div>`;
+  return { done, top, missed, ev, html: `<div class="card" style="padding:12px 14px"><span class="hl" style="color:var(--pink)">ERLEDIGT · ${done.length}</span>${done.map((x) => li(x, true)).join("") || `<p class="empty" style="font-size:13px">An dem Tag nichts abgehakt.</p>`}</div>
+    ${missed.length ? `<div class="card" style="padding:12px 14px"><span class="hl" style="color:var(--muted)">WAR FÄLLIG, NOCH OFFEN</span>${missed.map((x) => li(x, false)).join("")}</div>` : ""}
+    ${ev.length ? `<div class="card" style="padding:12px 14px"><span class="hl" style="color:var(--blue)">TERMINE</span>${ev.map((x) => `<div style="font-size:14px;padding:4px 0">${x.due_time && !x.all_day ? `<b style="color:var(--muted);font-weight:600">${x.due_time.slice(0, 5)}</b> ` : ""}${esc(x.title)}</div>`).join("")}</div>` : ""}` };
+}
+function pastHH(d) {
+  if (!HH.user) return hhSection();
+  const me = HH.user.id, cs = HH.checks.filter((c) => dayOf(c.checked_at) === d);
+  const who = (by) => by.length > 1 ? ["ihr beide", "#C3B1E1"] : by.includes(me) ? ["du", "var(--pink)"] : ["Pascal", "var(--blue)"];
+  const pts = (f) => Math.round(cs.filter((c) => f(c.done_by || [])).reduce((a, c) => a + (+c.points || 0) / Math.max(1, (c.done_by || []).length), 0));
+  return `<div class="grid2">${pcard("DEINE PUNKTE", "var(--pink)", pts((b) => b.includes(me)), "an dem Tag")}${pcard("PASCAL", "var(--blue)", pts((b) => b.some((x) => x !== me)), "an dem Tag")}</div>
+    <div class="card" style="padding:12px 14px"><span class="hl" style="color:#C3B1E1">ERLEDIGT · ${cs.length}</span>${cs.map((c) => { const t = HH.tasks.find((x) => x.id === c.task_id), [w, col] = who(c.done_by || []); return `<div class="trow"><span class="check done"><span style="background:${col};border-color:${col}">${TICK}</span></span><span class="tt" style="font-size:14px">${esc(t ? t.title : "Aufgabe")}</span><small style="color:${col};font-weight:700;font-size:12px">${w}</small></div>`; }).join("") || `<p class="empty" style="font-size:13px">An dem Tag nichts erledigt.</p>`}</div>`;
+}
+function pastStart(d) {
+  const x = pastHealthData(d), tk = pastTasks(d), hh = HH.user ? HH.checks.filter((c) => dayOf(c.checked_at) === d && (c.done_by || []).includes(HH.user.id)).length : 0;
+  const goals = [
+    ["Top 3", tk.top.length ? `${tk.top.filter((t) => doneOn(t, d)).length} von ${tk.top.length}` : "keine gewählt", tk.top.length && tk.top.every((t) => doneOn(t, d))],
+    ["2 Liter Wasser", (x.water / 1000).toFixed(2).replace(".", ",") + " l", x.water >= 2000],
+    ["30 Min Laufband", x.run + " Min", x.run >= 30],
+    ["Kalorien", x.exc ? "Ausnahmetag" : x.kc ? x.kc + " kcal" : "–", x.exc || (x.kc > 0 && x.kc <= x.goal)],
+  ], n = goals.filter((g) => g[2]).length;
+  const msg = n >= 4 ? "Ein richtig starker Tag! 🌸" : n >= 2 ? "Ein guter Tag." : "Auch solche Tage gehören dazu.";
+  return `<section class="hero" style="padding:16px"><span class="hl" style="color:var(--pink)">RÜCKBLICK</span><b style="font-size:22px">${n} von 4 Zielen geschafft</b><span style="font-size:13px;color:#C9CBD1">${msg}</span></section>
+    <div class="goals">${goals.map(([t, sub, on]) => `<div class="goal ${on ? "on" : ""}"><span class="dotc">${on ? TICK : ""}</span><span style="min-width:0"><b>${t}</b><small>${sub}</small></span></div>`).join("")}</div>
+    <div class="minis">${[["AUFGABEN", "var(--pink)", tk.done.length, "erledigt"], ["HAUSHALT", "#C3B1E1", hh, "von dir"], ["SCHLAF", "#C3B1E1", x.h.sleep_min ? `${Math.floor(x.h.sleep_min / 60)}:${String(x.h.sleep_min % 60).padStart(2, "0")}` : "–", "Std"], ["SCHRITTE", "#A8D5BA", x.h.steps != null ? x.h.steps.toLocaleString("de-DE") : "–", ""]].map(([l, c, v, sub]) => `<div class="mini"><span class="hl" style="color:${c}">${l}</span><b>${v}</b><small>${sub}</small></div>`).join("")}</div>`;
+}
 let wasWide = null;
 window.addEventListener("resize", () => { const w = WIDE(); if (w !== wasWide) { wasWide = w; if (S.user) render(); } });
 function render() {
@@ -722,7 +796,9 @@ function render() {
   const scroll = main.scrollTop;
   const dash = S.tab === "start" && WIDE();
   document.getElementById("app").classList.toggle("wide", dash);
-  main.innerHTML = dash ? renderDashboard() : ({ start: renderStart, aufgaben: renderAufgaben, gesundheit: renderGesundheit, haushalt: renderHaushalt, kalender: renderKalender })[S.tab]();
+  const titles = { start: "Dein Tag", aufgaben: "Aufgaben", gesundheit: "Gesundheit", haushalt: "Haushalt" };
+  if (S.past && !titles[S.tab]) S.past = null;
+  main.innerHTML = S.past ? `<h1>${titles[S.tab]}</h1>${dayBar()}` + ({ start: pastStart, aufgaben: (d) => pastTasks(d).html, gesundheit: pastHealth, haushalt: pastHH })[S.tab](S.past) : dash ? renderDashboard() : ({ start: renderStart, aufgaben: renderAufgaben, gesundheit: renderGesundheit, haushalt: renderHaushalt, kalender: renderKalender })[S.tab]();
   const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, dash ? 540 : 420);
   main.scrollTop = scroll;
   S.anim = "";
@@ -745,6 +821,7 @@ document.addEventListener("click", (e) => {
   const ed = e.target.closest("[data-edit]");
   if (ed && !e.target.closest(".check")) { openEdit(ed.dataset.edit); return; }
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pday !== undefined) { pastDay(+b.dataset.pday); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.toast = ""; document.getElementById("main").scrollTop = 0; render(); return; }
   if (b.dataset.toggle) { toggle(b.dataset.toggle); return; }
   if (b.dataset.hh) { hhToggle(b.dataset.hh); return; }
