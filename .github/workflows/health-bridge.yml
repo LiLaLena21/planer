@@ -12,10 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "17" }
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
+      - id: gr
+        uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
-      - name: Schlüssel bereitstellen
+      - id: ks
+        name: Schlüssel bereitstellen
         env: { KS_B64: "${{ secrets.KS_B64 }}" }
         run: |
           if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > $RUNNER_TEMP/release.jks
@@ -38,6 +39,7 @@ jobs:
         if: failure()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          (grep -E "^e: |What went wrong" -A4 $RUNNER_TEMP/build.log | head -60; echo ----; tail -40 $RUNNER_TEMP/build.log) > err.txt 2>&1 || echo "kein Gradle-Log, Fehler vorher" > err.txt
+          (grep -E "^e: |What went wrong" -A4 $RUNNER_TEMP/build.log | head -60; echo ----; tail -40 $RUNNER_TEMP/build.log) > err.txt 2>&1 || true
+          echo "gradle-setup=${{ steps.gr.outcome }} key=${{ steps.ks.outcome }} sdk=$ANDROID_HOME" >> err.txt
           gh release delete health-bridge-log -y --cleanup-tag || true
           gh release create health-bridge-log --prerelease --title "Build-Fehler" --notes-file err.txt
