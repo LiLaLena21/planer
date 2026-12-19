@@ -422,6 +422,7 @@ async function saveHealth(patch) {
 async function saveDay(patch) {
   Object.assign(DAY, patch); render();
   await hb.from("day_info").upsert({ user_id: HH.user.id, date: todayISO(), place: DAY.place, darts: DAY.darts, mood: DAY.mood ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
+  if (HH.hid && "place" in patch) { const a = await hb.rpc("hh_assign_today", { p_hid: HH.hid }); if (!a.error) { HH.assign = a.data; render(); } }
 }
 function cycleInfo() {
   const c = CK.cycles; if (!c.length) return {};
@@ -512,7 +513,7 @@ const PANDA = `<svg class="panda" width="58" height="54" viewBox="0 0 58 54" rol
 function hhList(freq) {
   if (!HH.user) return [];
   const me = HH.user.id;
-  return HH.tasks.filter((t) => t.freq === freq && (t.default_who === me || t.default_who === "any")).map((t) => {
+  return HH.tasks.filter((t) => t.freq === freq).map((t) => {
     const c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
     return { t, c, mine: c && (c.done_by || []).includes(me) };
   });
@@ -525,8 +526,12 @@ function renderHaushalt() {
   mine = Math.round(mine); other = Math.round(other);
   const sum = mine + other, goal = 120, max = Math.max(60, mine, other);
   const say = sum >= goal ? "Wochenziel geschafft, ich bin so satt!" : sum >= goal * .75 ? "Fast geschafft, noch " + (goal - sum) + " Punkte!" : "Ich hab Hunger auf Bambus. Noch " + (goal - sum) + " Punkte.";
-  const office = DAY.place === "office", today = hhToday().filter((x) => x.hh.freq !== "daily");
-  const row = ({ t, c, mine: m }) => { const d = !!c; return `<button class="trow" data-hh="${esc(t.id)}" style="width:100%;border:0;border-top:1px solid #2F3136;background:none;color:inherit;font:inherit;text-align:left;padding:0 8px 0 0;cursor:pointer" ${d && !m ? "disabled" : ""}><span class="check ${d ? "done" : ""}" style="${d && !m ? "opacity:.5" : ""}"><span style="${d && !m ? "background:var(--blue);border-color:var(--blue)" : ""}">${d ? TICK : ""}</span></span><span class="tt ${d ? "strike" : ""}" style="font-size:14px">${esc(t.title)}<small style="display:block;font-size:11px;color:${d ? (m ? "var(--pink)" : "var(--blue)") : "var(--dim)"};text-decoration:none">${d ? (m ? "du" : "Pascal") : "offen"}</small></span><span style="font-size:12px;font-weight:700;color:#F2C878">+${t.points}</span></button>`; };
+  const A = HH.assign, pascal = "Pascal";
+  const note = !A ? "" : A.status === "office" ? "Bürotag heute. Haushalt hat Pause." : A.status === "period" ? "Heute keine Extra-Aufgaben. Mach nur, was geht." : A.status === "busy" ? "Heute ist viel los. Keine Extra-Aufgaben." : "";
+  const today = A && A.status === "tasks" ? [A.weekly_task, A.monthly_task].map((id) => HH.tasks.find((x) => x.id === id)).filter(Boolean).map((t) => ({ hh: t, check: HH.checks.find((c) => c.task_id === t.id && c.period === hPeriod(t)) })) : [];
+  const office = !!note;
+  const row = ({ t, c }) => { const d = !!c, by = d ? c.done_by || [] : [], meIn = by.includes(me), both = by.length > 1; const who = !d ? "offen" : both ? "ihr beide" : meIn ? "du" : "Pascal", col = !d ? "var(--dim)" : both ? "#C3B1E1" : meIn ? "var(--pink)" : "var(--blue)";
+    return `<button class="trow" data-hh="${esc(t.id)}" aria-label="${esc(t.title)}: ${who}, antippen zum Wechseln" style="width:100%;border:0;border-top:1px solid #3D3238;background:none;color:inherit;font:inherit;text-align:left;padding:0 8px 0 0;cursor:pointer"><span class="check ${d ? "done" : ""}"><span style="${d ? `background:${col};border-color:${col}` : ""}">${d ? TICK : ""}</span></span><span class="tt ${d ? "strike" : ""}" style="font-size:14px">${esc(t.title)}<small style="display:block;font-size:11px;color:${col};text-decoration:none;font-weight:700">${who}</small></span><span style="font-size:12px;font-weight:700;color:#F2C878">+${t.points}</span></button>`; };
   const sec = (key, name, col, list) => { const done = list.filter((x) => x.c).length, open = S.hhOpen === key; return `<div class="hsec"><button data-hhsec="${key}" aria-expanded="${open}"><span class="dot" style="background:${col}"></span><span style="flex:1;text-align:left;font-size:15px;font-weight:700">${name}</span><span style="font-size:12px;color:var(--muted)">${done} von ${list.length}</span>${CHEV.replace("<svg", `<svg style="transform:${open ? "rotate(90deg)" : "none"}"`)}</button>${open ? `<div style="padding:0 6px 6px 14px">${list.map(row).join("")}</div>` : ""}</div>`; };
   return `<div style="display:flex;align-items:flex-end;justify-content:space-between"><h1>Haushalt</h1><a href="https://lilalena21.github.io/haushaltsplan/" target="_blank" rel="noopener" class="chip" style="text-decoration:none">Mochi öffnen</a></div>
     <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
@@ -534,7 +539,7 @@ function renderHaushalt() {
       ${[["Lena", mine, "var(--pink)"], ["Pascal", other, "var(--blue)"]].map(([n, p, c]) => `<div style="display:flex;align-items:center;gap:10px"><span style="width:50px;font-size:13px;font-weight:700">${n}</span><div class="bar" style="height:14px"><i style="width:${Math.min(100, p / max * 100)}%;background:${c}"></i></div><b style="width:30px;text-align:right">${p}</b></div>`).join("")}
       <span style="font-size:12px;color:var(--muted)">${mine > other ? "Du liegst vorne" : mine === other ? "Gleichstand" : "Pascal liegt vorne"} · zusammen <b style="color:var(--text)">${sum}</b> von ${goal}</span>
     </div>
-    ${office ? `<p class="empty" style="font-size:13px">Bürotag heute. Haushalt hat Pause.</p>` : today.length ? `<div class="hsec"><div style="padding:12px 14px 4px;font-size:15px;font-weight:700">Heute für dich</div><div style="padding:0 6px 6px 14px">${today.map((x) => row({ t: x.hh, c: x.check, mine: true })).join("")}</div></div>` : ""}
+    ${office ? `<p class="empty" style="font-size:13px">${note}</p>` : A && A.status === "tasks" && !today.length ? `<p class="empty" style="font-size:13px">${pascal} sucht dir bis 9 Uhr zwei Aufgaben aus.</p>` : today.length && today.every((x) => x.check) && S.hhOpen !== "t" ? `<div class="hsec"><button data-hhsec="t"><span class="dot" style="background:var(--pink)"></span><span style="flex:1;text-align:left;font-size:15px;font-weight:700">Heute für dich</span><span style="font-size:12px;color:var(--pink);font-weight:700">fertig!</span>${CHEV}</button></div>` : today.length ? `<div class="hsec"><div style="padding:12px 14px 4px;font-size:15px;font-weight:700">Heute für dich</div><div style="padding:0 6px 6px 14px">${today.map((x) => row({ t: x.hh, c: x.check })).join("")}</div></div>` : ""}
     ${sec("d", "Täglich", "#C9CBD1", hhList("daily"))}
     ${sec("w", "Wochenaufgaben", "var(--blue)", hhList("weekly"))}
     ${sec("m", "Monatsaufgaben", "#C3B1E1", hhList("monthly"))}`;
@@ -852,6 +857,18 @@ function hIsoWeek(d = new Date()) {
   return `${t.getUTCFullYear()}-W${hpad(Math.ceil(((t - y0) / 86400000 + 1) / 7))}`;
 }
 const hPeriod = (t) => (t.freq === "daily" ? hDay() : t.freq === "weekly" ? hIsoWeek() : hMonth());
+// Wochenend-Tage mit vollem Kalender markieren (für Mochis Tagesauswahl)
+function dayFull(day) {
+  const ev = S.tasks.filter((x) => x.kind === "event" && occursOn(x, day) && x.status !== "draft" && !/darts|check-?in/i.test(x.title || ""));
+  if (ev.some((x) => x.all_day || (x.duration_min || 0) >= 180)) return true;
+  return ev.length >= 3 || ev.reduce((s, x) => s + (x.duration_min || 60), 0) >= 240;
+}
+async function hhBusySync() {
+  if (!HH.user || !S.tasks.length) return;
+  const rows = [];
+  for (let i = 0; i < 8; i++) { const d = todayISO(i), wd = new Date(d + "T12:00:00Z").getUTCDay(); if (wd === 0 || wd === 6) rows.push({ user_id: HH.user.id, date: d, busy: dayFull(d), updated_at: new Date().toISOString() }); }
+  if (rows.length) await hb.from("day_info").upsert(rows, { onConflict: "user_id,date" });
+}
 async function hhLoad() {
   const { data: { session } } = await hb.auth.getSession();
   HH.user = session?.user || null;
@@ -859,6 +876,7 @@ async function hhLoad() {
   if (!HH.hid) {
     const { data: m } = await hb.from("household_members").select("household_id").eq("user_id", HH.user.id).limit(1).maybeSingle();
     HH.hid = m?.household_id || null;
+    if (HH.hid) { const { data: ms } = await hb.from("household_members").select("user_id").eq("household_id", HH.hid); HH.other = (ms || []).map((x) => x.user_id).find((u) => u !== HH.user.id) || null; }
     if (!HH.hid) { HH.err = "Kein Haushalt gefunden."; render(); return; }
     const { data: h } = await hb.from("households").select("created_at").eq("id", HH.hid).maybeSingle();
     HH.start = h?.created_at ? hDay(new Date(h.created_at)) : null;
@@ -869,6 +887,8 @@ async function hhLoad() {
     hb.from("hh_checks").select("id,task_id,period,done_by,checked_at,points").eq("household_id", HH.hid).gte("checked_at", since.toISOString()),
   ]);
   HH.tasks = t.data || []; HH.checks = c.data || [];
+  await hhBusySync();
+  const a = await hb.rpc("hh_assign_today", { p_hid: HH.hid }); HH.assign = a.error ? null : a.data;
   if (!HH.chan) HH.chan = hb.channel("hh").on("postgres_changes", { event: "*", schema: "public", table: "hh_checks", filter: `household_id=eq.${HH.hid}` }, () => hhLoad()).subscribe();
   render(); ckLoad();
 }
@@ -878,9 +898,10 @@ function hhToday() {
   const me = HH.user.id, now = new Date(), wd = hWeekday(now), wom = hWeekOfMonth(now);
   const out = [];
   for (const t of HH.tasks) {
-    if (!(t.default_who === me || t.default_who === "any")) continue;
-    if (t.freq === "weekly" && !(t.day && wd >= t.day)) continue;
-    if (t.freq === "monthly" && !(t.week && wom >= t.week)) continue;
+    if (!(t.default_who === me || t.default_who === "any" || (HH.assign && [HH.assign.weekly_task, HH.assign.monthly_task].includes(t.id)))) continue;
+    if (t.freq !== "daily" && HH.assign) { if (HH.assign.status !== "tasks" || ![HH.assign.weekly_task, HH.assign.monthly_task].includes(t.id)) continue; }
+    else if (t.freq === "weekly" && !(t.day && wd >= t.day)) continue;
+    else if (t.freq === "monthly" && !(t.week && wom >= t.week)) continue;
     if (!["daily", "weekly", "monthly"].includes(t.freq)) continue;
     const c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
     if (c && !(c.done_by || []).includes(me)) continue;
@@ -889,20 +910,20 @@ function hhToday() {
   }
   return out;
 }
+// Antippen schaltet weiter: offen → du → Pascal → ihr beide → offen
 async function hhToggle(taskId) {
   const t = HH.tasks.find((x) => x.id === taskId); if (!t) return;
-  const c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
-  if (c) {
-    if (!(c.done_by || []).includes(HH.user.id)) return;
-    HH.checks = HH.checks.filter((x) => x !== c); render();
-    await hb.from("hh_checks").delete().eq("id", c.id);
-  } else {
-    const row = { household_id: HH.hid, task_id: t.id, period: hPeriod(t), done_by: [HH.user.id], points: Number(t.points) };
-    HH.checks.push({ ...row, id: "tmp", checked_at: new Date().toISOString() });
-    Kitty.say("task"); render();
-    const { error } = await hb.from("hh_checks").insert(row);
-    if (error && !/duplicate|unique/i.test(error.message)) { S.toast = "Haushalt: Stempeln hat nicht geklappt."; }
-  }
+  const me = HH.user.id, ot = HH.other, c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
+  const by = c ? [...(c.done_by || [])].sort().join() : "";
+  const order = [[me], ot ? [ot] : null, ot ? [me, ot] : null, null].filter((x, i) => i === 3 || x);
+  const idx = !c ? -1 : order.findIndex((o) => o && [...o].sort().join() === by);
+  const next = order[idx + 1] || null;
+  if (c) { HH.checks = HH.checks.filter((x) => x !== c); }
+  if (next) { HH.checks.push({ household_id: HH.hid, task_id: t.id, period: hPeriod(t), done_by: next, points: Number(t.points), id: "tmp", checked_at: new Date().toISOString() }); if (!c) Kitty.say("task"); }
+  render();
+  if (c && next) { const { error } = await hb.from("hh_checks").update({ done_by: next }).eq("id", c.id); if (error) S.toast = "Haushalt: Speichern hat nicht geklappt."; }
+  else if (c) await hb.from("hh_checks").delete().eq("id", c.id);
+  else { const { error } = await hb.from("hh_checks").insert({ household_id: HH.hid, task_id: t.id, period: hPeriod(t), done_by: next, points: Number(t.points) }); if (error && !/duplicate|unique/i.test(error.message)) S.toast = "Haushalt: Stempeln hat nicht geklappt."; }
   hhLoad();
 }
 async function hhLogin(email, pw) {
