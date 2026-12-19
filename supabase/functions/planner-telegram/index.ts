@@ -367,7 +367,7 @@ async function lifeMessage(userId: string, chatId: number, parts: unknown[], rep
     if (r.type === "weight" && r.kg) { await kitty(db, "weight", { kg: r.kg }); await reply(`⚖️ ${String(r.kg).replace(".", ",")} kg eingetragen. Danke fürs Wiegen!`); return true; }
     if (r.type === "treadmill" && r.minutes) {
       const s = await kitty(db, "treadmill", { amount: r.minutes }); const m = s.treadmill_min ?? 0;
-      await reply(m >= 30 ? `🏃‍♀️ ${m} Min heute. Laufband-Ziel geschafft, wow!` : `🏃‍♀️ ${m} Min heute. Noch ${30 - m} Min bis zum Ziel.`); return true;
+      await reply(m >= 30 ? `🏃‍♀️ ${m} Min heute. Bonus geschafft, wow! 🌟` : m >= 10 ? `🏃‍♀️ ${m} Min heute. Ziel geschafft! Noch ${30 - m} Min bis zum Bonus.` : `🏃‍♀️ ${m} Min heute. Noch ${10 - m} Min bis zum Ziel.`); return true;
     }
     if (r.type === "mood" && r.mood) { await kitty(db, "day", { mood: Math.max(1, Math.min(5, r.mood)), mood_note: r.mood_note }); await reply(moodReply(r.mood)); return true; }
     if (r.type === "place" && r.place) {
@@ -390,7 +390,7 @@ async function lifeMessage(userId: string, chatId: number, parts: unknown[], rep
       const m = Object.fromEntries(Object.entries(r.measure).filter(([, v]) => typeof v === "number" && v > 0)) as Record<string, number>;
       if (Object.keys(m).length) { await kitty(db, "measure", m); await reply(measureReply(m)); return true; }
     }
-    if (r.type === "status") { const s = await kitty(db, "summary"); await reply(`${kcalLine(s)}\n${waterLine(s)}\n🏃‍♀️ Laufband: ${s.treadmill_min ?? 0} von 30 Min`); return true; }
+    if (r.type === "status") { const s = await kitty(db, "summary"); await reply(`${kcalLine(s)}\n${waterLine(s)}\n🏃‍♀️ Laufband: ${s.treadmill_min ?? 0} Min (Ziel ab 10)`); return true; }
   } catch (e) { console.error("life", e); await reply("Das wollte ich eintragen, aber es hat nicht geklappt. Magst du es nochmal schicken?"); return true; }
   return false;
 }

@@ -35,7 +35,7 @@ export function morningHealth(s: Summary) {
   const p: string[] = [];
   if (s.sleep_min) p.push(`Du hast ${hmin(s.sleep_min)} geschlafen${s.sleep_min < 390 ? ", etwas wenig. Mach heute langsam." : "."}`);
   if (s.cycle_day && s.cycle_day <= 3) p.push(`Zyklustag ${s.cycle_day}. Heute nur, was geht. Wärmflasche und Tee sind erlaubt. 🫖`);
-  p.push(`Kalorienziel: ${s.kcal_goal} kcal. Trinkziel: 2 l. Laufband: 30 Min.`);
+  p.push(`Kalorienziel: ${s.kcal_goal} kcal. Trinkziel: 2 l. Laufband: ab 10 Min, 30 Min sind Bonus.`);
   return p.join("\n");
 }
 
