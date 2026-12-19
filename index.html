@@ -22,7 +22,7 @@ button{font-family:inherit;color:inherit}
 #app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .bg{position:absolute;inset:0;pointer-events:none;z-index:0}
 .bg svg{position:absolute;top:0;right:0}
-main{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(28px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;gap:22px}
+main{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(20px + env(safe-area-inset-top)) 18px 16px;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.01em}
 h2.lbl{margin:0;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .sub{margin:0;font-size:13px;color:var(--muted)}
@@ -206,9 +206,9 @@ h1{background:linear-gradient(90deg,#F5F5F7 40%,#F4B6C6);-webkit-background-clip
 .tile{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:hidden}
 .tile .tl{gap:6px}
 
-.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.mini{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;color:var(--text);font:inherit;cursor:pointer;min-width:0}
-.mini b{font-size:18px}.mini small{font-size:12px;color:var(--muted)}
+.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mini{display:flex;flex-direction:column;gap:1px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 9px;color:var(--text);font:inherit;cursor:pointer;min-width:0}
+.mini .hl{font-size:9px}.mini b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini small{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -403,16 +403,15 @@ function startExtras() {
   const t = todayISO(), h = CK.h || {}, kc = Math.round(CK.kcal || 0), goal = CK.goal || 1400, cy = cycleInfo();
   const fmt = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
   const hhT = hhToday(), hhOpen = hhT.filter((x) => x.status !== "done");
-  const A = HH.assign, hhTxt = DAY.place === "office" ? "Bürotag, Pause" : A && A.status === "period" ? "Heute frei" : A && A.status === "busy" ? "Viel los, frei" : hhT.length ? (hhOpen.length ? `${hhOpen.length} offen` : "fertig!") : "nichts für dich";
+  const A = HH.assign, hhTxt = DAY.place === "office" || (A && A.status !== "tasks") ? "frei" : hhT.length ? (hhOpen.length ? `${hhOpen.length} offen` : "fertig!") : "–";
   const mini = (tab, label, col, val, sub) => `<button class="mini" data-tab="${tab}"><span class="hl" style="color:${col}">${label}</span><b>${val}</b><small>${sub}</small></button>`;
   const tom = S.tasks.filter((x) => occursOn(x, todayISO(1)) && x.kind === "event" && x.status === "open").sort((a, b) => (a.due_time || "").localeCompare(b.due_time || ""));
   const evening = nowMin() >= 17 * 60;
-  return `<div class="btnrow"><button class="qbtn" style="background:#2A3340" data-act="water">+ Glas Wasser</button><button class="qbtn" style="background:#25302A" data-act="run">+ 10 Min Laufband</button></div>
-    <div class="minis">
-      ${mini("gesundheit", "ESSEN", "var(--pink)", `${kc} kcal`, kc <= goal ? `noch ${goal - kc} frei` : `${kc - goal} drüber`)}
-      ${mini("gesundheit", "SCHLAF", "#C3B1E1", h.sleep_min ? fmt(h.sleep_min) : "–", h.sleep_min ? "letzte Nacht" : "Screenshot an Kitty")}
-      ${mini("gesundheit", cy.day ? `ZYKLUS · TAG ${cy.day}` : "ZYKLUS", "var(--pink)", cy.phase ? esc(cy.phase.split(" ")[0]) : "–", cy.day ? `Periode in ca. ${cy.left} T.` : "")}
-      ${mini("haushalt", "HAUSHALT", "#C3B1E1", hhTxt, `${weekDone()} Blüten diese Woche`)}
+  return `<div class="minis">
+      ${mini("gesundheit", "ESSEN", "var(--pink)", `${kc}`, kc <= goal ? `${goal - kc} frei` : `${kc - goal} drüber`)}
+      ${mini("gesundheit", "SCHLAF", "#C3B1E1", h.sleep_min ? fmt(h.sleep_min) : "–", h.sleep_min ? "Std" : "fehlt")}
+      ${mini("gesundheit", cy.day ? `TAG ${cy.day}` : "ZYKLUS", "var(--pink)", cy.phase ? esc(cy.phase.split(" ")[0].replace("phase", "")) : "–", cy.day ? `noch ${cy.left} T.` : "")}
+      ${mini("haushalt", "HAUSHALT", "#C3B1E1", hhTxt, `${weekDone()} Blüten`)}
     </div>
     ${evening && tom.length ? `<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px"><span class="hl" style="color:var(--blue)">MORGEN</span>${tom.slice(0, 3).map((x) => `<span style="font-size:14px">${x.due_time && !x.all_day ? `<b style="color:var(--muted);font-weight:600">${x.due_time.slice(0, 5)}</b> ` : ""}${esc(x.title)}</span>`).join("")}</div>` : ""}`;
 }
@@ -513,7 +512,7 @@ function renderGesundheit() {
         ${pts ? `<svg width="100%" height="28" viewBox="0 0 140 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" stroke="#F2C878" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}
         <span style="font-size:11px;color:var(--muted)">${wl && w7 && w7 !== wl ? ((wl.kg - w7.kg) > 0 ? "+" : "") + (wl.kg - w7.kg).toFixed(1).replace(".", ",") + " kg diese Woche" : "letzte 30 Tage"}</span></div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${[["Tage Wasser", sW, "#9DB4D8"], ["Tage Kalorien", sK, "#F4B6C6"], ["Tage Laufband", sR, "#A8D5BA"]].map(([t, n, c]) => `<div class="card" style="padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="display:flex;align-items:center;gap:4px"><svg width="14" height="16" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5 0-5-1-8 1-12z" fill="${c}"/></svg><b style="font-size:20px">${n}</b></span><span style="font-size:11px;color:var(--muted)">${t}</span></div>`).join("")}</div>`;
+    <div style="display:flex;justify-content:space-around;font-size:12px;color:var(--muted)">${[["Wasser", sW, "#9DB4D8"], ["Kalorien", sK, "#F4B6C6"], ["Laufband", sR, "#A8D5BA"]].map(([t, n, c]) => `<span><b style="color:${c};font-size:15px">${n}</b> Tage ${t}</span>`).join("")}</div>`;
 }
 
 
