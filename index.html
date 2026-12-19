@@ -15,7 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="kitty.js?v=2"></script>
 <style>
-:root{--bg:#1C1D20;--card:#26282C;--line:#313338;--text:#F5F5F7;--muted:#A9ACB3;--dim:#7F838B;--pink:#F4B6C6;--blue:#9DB4D8;--red:#FF9C9C;--nav:#212226}
+:root{--bg:#1E1A1D;--card:#2B2428;--line:#3D3238;--rose:#3A2A31;--rose2:#4A3039;--text:#F5F5F7;--muted:#A9ACB3;--dim:#7F838B;--pink:#F4B6C6;--blue:#9DB4D8;--red:#FF9C9C;--nav:#241E22}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#151618;color:var(--text);font-family:Manrope,system-ui,sans-serif}
 button{font-family:inherit;color:inherit}
@@ -37,7 +37,7 @@ nav button.on{color:var(--pink)}
 .strike{text-decoration:line-through;color:#8A8E96!important}
 /* Zeitleiste */
 .tl{position:relative;display:flex;flex-direction:column;gap:20px}
-.tl:before{content:"";position:absolute;left:77px;top:10px;bottom:10px;border-left:2px dotted #3A3C42}
+.tl:before{content:"";position:absolute;left:77px;top:10px;bottom:10px;border-left:2px dotted #4A3A41}
 .slot{position:relative;display:flex;align-items:flex-start;gap:12px}
 .slot .t{width:44px;padding-top:4px;font-size:12px;font-weight:600;color:var(--muted);text-align:right;flex-shrink:0}
 .cap{width:44px;border-radius:22px;display:flex;justify-content:center;padding-top:11px;flex-shrink:0}
@@ -94,14 +94,14 @@ nav button.on{color:var(--pink)}
 @keyframes kz{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-24px) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.kb,.kbs,.h1,.h2,.k-z,.k-z2{animation:none}.h2,.k-z2{opacity:1}}
 /* Start */
-.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #3A3C42;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #4A3A41;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
 .hero{background:var(--card);border-radius:22px;padding:10px 10px 14px;display:flex;flex-direction:column;gap:12px}
-.bar{flex:1;height:10px;border-radius:5px;background:#35373C;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);border-radius:5px;transition:width .4s}
+.bar{flex:1;height:10px;border-radius:5px;background:#3D3036;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);border-radius:5px;transition:width .4s}
 .goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .goal{border:0;border-radius:16px;padding:10px 12px;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:var(--card)}
-.goal.on{background:#33292D}.goal .dotc{width:24px;height:24px;border-radius:12px;background:#3A3C42;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.goal.on{background:#4A3039}.goal .dotc{width:24px;height:24px;border-radius:12px;background:#4A3A41;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .goal.on .dotc{background:var(--pink)}.goal b{font-size:14px;font-weight:600;display:block}.goal small{font-size:11px;color:var(--muted)}
-.btnrow{display:flex;gap:8px}.btnp{flex:1;min-height:44px;border-radius:12px;border:0;background:var(--pink);color:var(--bg);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.btng{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#35373C;color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.btnrow{display:flex;gap:8px}.btnp{flex:1;min-height:44px;border-radius:12px;border:0;background:var(--pink);color:var(--bg);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.btng{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#3D3036;color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 /* Gesundheit */
 .hcard{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .hl{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
@@ -191,6 +191,14 @@ nav button{min-width:56px!important;font-size:11px!important}
 .b-del{background:transparent;color:var(--red);border:1px solid #4A3436!important;min-height:44px;border-radius:12px;font-weight:600;cursor:pointer}
 .hint{font-size:12px;color:var(--muted);margin:0}
 .addbtn{background:none;border:0;color:var(--pink);font-size:13px;font-weight:600;min-height:32px;cursor:pointer;padding:0}
+
+.hero{background:linear-gradient(160deg,#4A3039 0%,#2B2428 70%)!important;border:1px solid #5A3A46}
+.hero .bar{background:#3A2A31}.hero .bar i{background:linear-gradient(90deg,#F4B6C6,#F7CAD6)}
+.goal{border:1px solid #3D3238}.goal.on{border-color:#F4B6C6;background:#4A3039}
+.goal .dotc{border:2px solid #6A4552;background:transparent!important}.goal.on .dotc{background:var(--pink)!important;border-color:var(--pink)}
+h1{background:linear-gradient(90deg,#F5F5F7 40%,#F4B6C6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{border-color:#5A3A46!important;background:#3A2A31!important}
+.card{border:1px solid #3D3238}
 </style>
 </head>
 <body>
@@ -470,7 +478,7 @@ function renderGesundheit() {
     ${cyc}
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
       <div class="hcard"><span class="hl" style="color:#C3B1E1">SCHLAF</span><b style="font-size:21px">${sl ? fmt(sl) : "–"}</b>
-        ${tot ? `<div style="display:flex;height:10px;border-radius:5px;overflow:hidden">${[["sleep_deep_min", "#7B6AA8"], ["sleep_rem_min", "#C3B1E1"], ["sleep_light_min", "#5C5470"], ["sleep_awake_min", "#3A3C42"]].map(([k, c]) => `<span style="width:${(h[k] || 0) / tot * 100}%;background:${c}"></span>`).join("")}</div>` : `<div class="bar"><i style="width:${sl ? Math.min(100, sl / 420 * 100) : 0}%;background:#C3B1E1"></i></div>`}
+        ${tot ? `<div style="display:flex;height:10px;border-radius:5px;overflow:hidden">${[["sleep_deep_min", "#7B6AA8"], ["sleep_rem_min", "#C3B1E1"], ["sleep_light_min", "#5C5470"], ["sleep_awake_min", "#4A3A41"]].map(([k, c]) => `<span style="width:${(h[k] || 0) / tot * 100}%;background:${c}"></span>`).join("")}</div>` : `<div class="bar"><i style="width:${sl ? Math.min(100, sl / 420 * 100) : 0}%;background:#C3B1E1"></i></div>`}
         <span style="font-size:11px;color:var(--muted)">${h.sleep_deep_min ? "Tief " + fmt(h.sleep_deep_min) + " · REM " + fmt(h.sleep_rem_min || 0) : sl ? "Ziel 7 Std" : "kommt mit dem neuen Handy"}</span></div>
       <div class="hcard"><span class="hl" style="color:#F2C878">GEWICHT</span><b style="font-size:21px">${wl ? String(wl.kg).replace(".", ",") + " kg" : "–"}</b>
         ${pts ? `<svg width="100%" height="28" viewBox="0 0 140 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" stroke="#F2C878" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}
