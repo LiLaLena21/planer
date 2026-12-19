@@ -408,7 +408,7 @@ function startExtras() {
   const tom = S.tasks.filter((x) => occursOn(x, todayISO(1)) && x.kind === "event" && x.status === "open").sort((a, b) => (a.due_time || "").localeCompare(b.due_time || ""));
   const evening = nowMin() >= 17 * 60;
   return `<div class="minis">
-      ${mini("gesundheit", "ESSEN", "var(--pink)", `${kc}`, kc <= goal ? `${goal - kc} frei` : `${kc - goal} drüber`)}
+      ${mini("gesundheit", "ESSEN", "var(--pink)", `${kc}`, CK.excToday ? "Ausnahmetag 🎉" : kc <= goal ? `${goal - kc} frei` : `${kc - goal} drüber`)}
       ${mini("gesundheit", "SCHLAF", "#C3B1E1", h.sleep_min ? fmt(h.sleep_min) : "–", h.sleep_min ? "Std" : "fehlt")}
       ${mini("gesundheit", cy.day ? `TAG ${cy.day}` : "ZYKLUS", "var(--pink)", cy.phase ? esc(cy.phase.split(" ")[0].replace("phase", "")) : "–", cy.day ? `noch ${cy.left} T.` : "")}
       ${mini("haushalt", "HAUSHALT", "#C3B1E1", hhTxt, `${weekDone()} Blüten`)}
@@ -430,6 +430,8 @@ async function ckLoad() {
     hb.from("cycles").select("start_date").eq("user_id", me).order("start_date", { ascending: false }).limit(8),
     hb.from("day_info").select("*").eq("user_id", me).eq("date", d).maybeSingle(),
   ]);
+  const ex = await hb.from("exception_days").select("date").eq("user_id", me).gte("date", since);
+  CK.exc = new Set((ex.data || []).map((x) => x.date)); CK.excToday = CK.exc.has(d);
   CK.kcalDays = {}; (l.data || []).forEach((x) => { CK.kcalDays[x.date] = (CK.kcalDays[x.date] || 0) + (+x.kcal || 0); });
   CK.kcal = CK.kcalDays[d] || 0;
   CK.goal = +(p.data?.settings?.kcal_goal) || 1400;
@@ -485,7 +487,7 @@ function renderGesundheit() {
   const pts = ws.length > 1 ? (() => { const v = ws.map((x) => x.kg), mn = Math.min(...v), mx = Math.max(...v) || 1; return v.map((k, i) => `${(i / (v.length - 1) * 140).toFixed(1)},${(4 + (mx - k) / ((mx - mn) || 1) * 20).toFixed(1)}`).join(" "); })() : "";
   const wd = (d) => CK.days.find((x) => x.date === d) || {};
   const sW = streak((d) => Math.max(wd(d).water_ml || 0, wd(d).water_app_ml || 0) >= 2000);
-  const sK = streak((d) => (CK.kcalDays[d] || 0) > 0 && CK.kcalDays[d] <= CK.goal);
+  const sK = streak((d) => CK.exc?.has(d) || ((CK.kcalDays[d] || 0) > 0 && CK.kcalDays[d] <= CK.goal));
   const sR = streak((d) => (wd(d).treadmill_min || 0) >= 30);
   const cyc = cy.day ? `<div class="hcard" style="background:#2E2428">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="hl" style="color:var(--pink)">ZYKLUS · TAG ${cy.day} VON CA. ${cy.len}</span><span style="font-size:11px;color:var(--muted)">Periode in ca. ${cy.left} Tagen</span></div>
@@ -497,7 +499,7 @@ function renderGesundheit() {
     <div class="hcard" style="gap:12px">
       <div style="display:flex;align-items:center;gap:16px">${ringSVG([[62, kc / CK.goal, "#F4B6C6", "#3A2E33"], [46, water / 2000, "#9DB4D8", "#2B3138"], [30, ((steps || 0) / 8000 + run / 30) / 2, "#A8D5BA", "#2A332D"]])}
         <div style="display:flex;flex-direction:column;gap:8px">
-          <div><span class="hl" style="color:#F4B6C6">ESSEN</span><b style="display:block;font-size:17px">${kc} kcal</b><span style="font-size:11px;color:var(--muted)">${kc <= CK.goal ? "noch " + (CK.goal - kc) + " frei" : (kc - CK.goal) + " drüber"}</span></div>
+          <div><span class="hl" style="color:#F4B6C6">ESSEN</span><b style="display:block;font-size:17px">${kc} kcal</b><span style="font-size:11px;color:var(--muted)">${CK.excToday ? "Ausnahmetag, zählt heute nicht 🎉" : kc <= CK.goal ? "noch " + (CK.goal - kc) + " frei" : (kc - CK.goal) + " drüber"}</span></div>
           <div><span class="hl" style="color:#9DB4D8">WASSER</span><b style="display:block;font-size:17px">${(water / 1000).toFixed(water % 1000 ? 2 : 1).replace(".", ",")} l</b></div>
           <div><span class="hl" style="color:#A8D5BA">BEWEGUNG</span><b style="display:block;font-size:17px">${steps != null ? steps.toLocaleString("de-DE") + " Schritte" : run + " Min Laufband"}</b></div>
         </div></div>
@@ -688,7 +690,7 @@ function renderDashboard() {
   const ws = CK.weights || [], wl = ws[ws.length - 1], w7 = ws.find((x) => x.date >= todayISO(-7));
   const wd = (d) => (CK.days || []).find((x) => x.date === d) || {};
   const sW = HH.user ? streak((d) => Math.max(wd(d).water_ml || 0, wd(d).water_app_ml || 0) >= 2000) : 0;
-  const sK = HH.user ? streak((d) => ((CK.kcalDays || {})[d] || 0) > 0 && CK.kcalDays[d] <= goal) : 0;
+  const sK = HH.user ? streak((d) => CK.exc?.has(d) || (((CK.kcalDays || {})[d] || 0) > 0 && CK.kcalDays[d] <= goal)) : 0;
   const sR = HH.user ? streak((d) => (wd(d).treadmill_min || 0) >= 30) : 0;
   const greet = nowMin() < 11 * 60 ? "Guten Morgen" : nowMin() < 18 * 60 ? "Hallo" : "Guten Abend";
   const office = DAY.place === "office";
@@ -700,7 +702,7 @@ function renderDashboard() {
     ${tile("8/13/10/16", "DARTS", "var(--blue)", DAY.darts === true ? `<b style="font-size:15px">Heute mit Pascal</b><a href="https://lilalena21.github.io/Darts/" target="_blank" rel="noopener" class="dartslink">Darts-App öffnen</a>` : DAY.darts === false ? `<span style="font-size:13px;color:var(--muted)">Heute nicht</span>` : `<div class="btnrow"><button class="btnp" data-act="dartsyes" style="font-size:13px">Ja, heute</button><button class="btng" data-act="dartsno" style="font-size:13px">Nein</button></div>`)}
     ${tile("10/9/13/16", "HAUSHALT", "#C3B1E1", `<div style="display:flex;gap:12px;align-items:center;min-height:0"><div style="width:58px;height:54px;flex-shrink:0">${PANDA}</div><div style="display:flex;flex-direction:column;gap:4px;min-width:0">${!HH.user ? `<span style="font-size:13px;color:var(--muted)">Haushaltsplan verbinden unter Haushalt</span>` : office ? `<span style="font-size:13px">Bürotag. Haushalt hat Pause.</span>` : hhT.length ? hhT.slice(0, 4).map((x) => `<button class="trow" data-hh="${esc(x.hh.id)}" style="border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;min-height:30px;cursor:pointer"><span class="check ${x.status === "done" ? "done" : ""}"><span>${x.status === "done" ? TICK : ""}</span></span><span class="tt ${x.status === "done" ? "strike" : ""}" style="font-size:13px">${esc(x.title)}</span></button>`).join("") : `<span style="font-size:13px">Heute nichts für dich.</span>`}</div></div>${hhT.length ? `<span style="font-size:12px;color:var(--muted)">${hhDone} von ${hhT.length} erledigt</span>` : ""}`)}
     ${tile("1/16/5/20", "WASSER", "var(--blue)", `<b style="font-size:24px">${(water / 1000).toFixed(2).replace(".", ",")} l</b>${bar(water / 2000, "var(--blue)")}<button class="qbtn" style="background:#2A3340" data-act="water">+ Glas</button>`)}
-    ${tile("5/16/9/20", "ESSEN", "var(--pink)", `<b style="font-size:24px">${kc} <span style="font-size:13px;color:var(--muted);font-weight:600">von ${goal} kcal</span></b>${bar(kc / goal, kc > goal ? "var(--red)" : "var(--pink)")}<span style="font-size:12px;color:var(--muted)">${kc <= goal ? "noch " + (goal - kc) + " frei" : kc - goal + " drüber"}</span>`)}
+    ${tile("5/16/9/20", "ESSEN", "var(--pink)", `<b style="font-size:24px">${kc} <span style="font-size:13px;color:var(--muted);font-weight:600">von ${goal} kcal</span></b>${bar(kc / goal, kc > goal && !CK.excToday ? "var(--red)" : "var(--pink)")}<span style="font-size:12px;color:var(--muted)">${CK.excToday ? "Ausnahmetag, zählt heute nicht 🎉" : kc <= goal ? "noch " + (goal - kc) + " frei" : kc - goal + " drüber"}</span>`)}
     ${tile("9/16/13/20", cy.day ? `ZYKLUS · TAG ${cy.day}` : "ZYKLUS", "var(--pink)", cy.day ? `<b style="font-size:16px">${cy.phase}</b><span style="font-size:12px;color:#C9CBD1;line-height:1.45">${cy.tips[1] || cy.tips[0]}</span><span style="font-size:12px;color:var(--muted)">Periode in ca. ${cy.left} Tagen</span>` : `<span style="font-size:13px;color:var(--muted)">Noch keine Daten</span>`, "#2E2428")}
     ${tile("1/20/4/25", "SCHLAF", "#C3B1E1", `<b style="font-size:22px">${h.sleep_min ? fmt(h.sleep_min) : "–"}</b><span style="font-size:12px;color:var(--muted)">${h.sleep_deep_min ? "Tief " + fmt(h.sleep_deep_min) : "Screenshot an Kitty schicken"}</span>`)}
     ${tile("4/20/7/25", "TRAINING", "#A8D5BA", `<b style="font-size:22px">${run} <span style="font-size:13px;color:var(--muted);font-weight:600">/ 30 Min</span></b>${bar(run / 30, "#A8D5BA")}<button class="qbtn" style="background:#25302A" data-act="run">+ Laufband</button>`)}
