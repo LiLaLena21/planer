@@ -30,7 +30,7 @@ const Kitty = (() => {
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (k, i) => { const a = SAY[k] || SAY[time]; return a[(i + seed) % a.length]; };
-  function tod() { if (timeOverride) return timeOverride; const h = +new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).format(new Date()); return h < 10 && h >= 5 ? "Morgen" : h < 17 && h >= 5 ? "Mittag" : h < 22 && h >= 5 ? "Abend" : "Nacht"; }
+  function tod() { if (timeOverride) return timeOverride; const h = parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).format(new Date()), 10); return h < 10 && h >= 5 ? "Morgen" : h < 17 && h >= 5 ? "Mittag" : h < 22 && h >= 5 ? "Abend" : "Nacht"; }
   const base = () => BASE[time];
   const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 
@@ -71,7 +71,7 @@ const Kitty = (() => {
       if (want === "pet") fx.innerHTML = '<g fill="#F4B6C6"><path class="h1" d="M-20 0 c-4 -6 -12 -2 -8 4 l8 7 l8 -7 c4 -6 -4 -10 -8 -4z"/><path class="h2" d="M24 -8 c-3 -5 -10 -2 -7 3 l7 6 l7 -6 c3 -5 -4 -8 -7 -3z"/></g>';
       if (want === "sleep") fx.innerHTML = '<text class="k-z" font-family="Manrope" font-size="16" font-weight="800" fill="#F4B6C6">z</text><text class="k-z2" x="14" y="-12" font-family="Manrope" font-size="12" font-weight="800" fill="#F4B6C6">z</text>';
     }
-    fx.setAttribute("transform", `translate(${cx} ${cy - 185 * sc})`);
+    fx.setAttribute("transform", `translate(${cx + (row === 7 ? 20 : 0)} ${cy - (row === 7 ? 95 : 185) * sc})`);
     // Sprechblase
     const txt = st.pet > 0 && row !== 7 ? pick("pet", st.pet) : (msg && Date.now() < msgUntil ? msg : (sleepy && time !== "Nacht" ? pick("period", idle) : pick(time, idle)));
     if (bubble.textContent !== txt) bubble.textContent = txt;
