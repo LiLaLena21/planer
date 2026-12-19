@@ -383,7 +383,7 @@ function goalsList() {
   const g = top3().map((x) => ({ id: "t:" + x.id, title: x.title, sub: "Top 3", on: isDone(x, t) }));
   if (g.length < 3) g.push({ id: "pick", title: "Top 3 auswählen", sub: "Sterne in Aufgaben", on: false, link: true });
   g.push({ id: "water", title: "2 Liter Wasser", sub: water >= 2000 ? "geschafft" : "noch " + ((2000 - water) / 1000).toFixed(2).replace(".", ",") + " l", on: water >= 2000 });
-  g.push({ id: "run", title: "30 Min Laufband", sub: run + " von 30 Min", on: run >= 30 });
+  g.push({ id: "run", title: "Laufband", sub: run >= 30 ? run + " Min, Bonus geschafft! 🌟" : run >= 10 ? run + " Min ✓ · Bonus ab 30" : run + " von 10 Min", on: run >= 10 });
   if (DAY.darts === true) g.push({ id: "darts", title: "Darts mit Pascal", sub: "heute Abend", on: false, darts: true });
   return g;
 }
@@ -499,7 +499,7 @@ function renderGesundheit() {
   const wd = (d) => CK.days.find((x) => x.date === d) || {};
   const sW = streak((d) => Math.max(wd(d).water_ml || 0, wd(d).water_app_ml || 0) >= 2000);
   const sK = streak((d) => CK.exc?.has(d) || ((CK.kcalDays[d] || 0) > 0 && CK.kcalDays[d] <= CK.goal));
-  const sR = streak((d) => (wd(d).treadmill_min || 0) >= 30);
+  const sR = streak((d) => (wd(d).treadmill_min || 0) >= 10);
   const cyc = cy.day ? `<div class="hcard" style="background:#2E2428">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="hl" style="color:var(--pink)">ZYKLUS · TAG ${cy.day} VON CA. ${cy.len}</span><span style="font-size:11px;color:var(--muted)">Periode in ca. ${cy.left} Tagen</span></div>
       <div style="position:relative;display:flex;gap:3px;height:10px">${[["Periode", 5], ["Follikelphase", Math.max(1, cy.ov - 6)], ["Eisprung", 3], ["Lutealphase", Math.max(1, cy.len - cy.ov - 1)]].map(([n, w], i) => `<span style="flex:${w};background:${n === cy.phase ? "var(--pink)" : i === 0 ? "#8A5A68" : "#4E4048"};border-radius:${i === 0 ? "5px 0 0 5px" : i === 3 ? "0 5px 5px 0" : "0"}"></span>`).join("")}<span style="position:absolute;top:-4px;left:${Math.min(99, (cy.day - .5) / cy.len * 100)}%;width:4px;height:18px;border-radius:2px;background:#F5F5F7"></span></div>
@@ -514,7 +514,7 @@ function renderGesundheit() {
           <div><span class="hl" style="color:#9DB4D8">WASSER</span><b style="display:block;font-size:17px">${(water / 1000).toFixed(water % 1000 ? 2 : 1).replace(".", ",")} l</b></div>
           <div><span class="hl" style="color:#A8D5BA">BEWEGUNG</span><b style="display:block;font-size:17px">${steps != null ? steps.toLocaleString("de-DE") + " Schritte" : run + " Min Laufband"}</b></div>
         </div></div>
-      <div class="btnrow"><button class="qbtn" style="background:#2A3340" data-act="water">+ Glas Wasser</button><button class="qbtn" style="background:#25302A" data-act="run">Laufband ${run}/30</button></div>
+      <div class="btnrow"><button class="qbtn" style="background:#2A3340" data-act="water">+ Glas Wasser</button><button class="qbtn" style="background:#25302A" data-act="run">+10 Min Laufband (${run})</button></div>
     </div>
     ${cyc}
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
@@ -702,7 +702,7 @@ function renderDashboard() {
   const wd = (d) => (CK.days || []).find((x) => x.date === d) || {};
   const sW = HH.user ? streak((d) => Math.max(wd(d).water_ml || 0, wd(d).water_app_ml || 0) >= 2000) : 0;
   const sK = HH.user ? streak((d) => CK.exc?.has(d) || (((CK.kcalDays || {})[d] || 0) > 0 && CK.kcalDays[d] <= goal)) : 0;
-  const sR = HH.user ? streak((d) => (wd(d).treadmill_min || 0) >= 30) : 0;
+  const sR = HH.user ? streak((d) => (wd(d).treadmill_min || 0) >= 10) : 0;
   const greet = nowMin() < 11 * 60 ? "Guten Morgen" : nowMin() < 18 * 60 ? "Hallo" : "Guten Abend";
   const office = DAY.place === "office";
   return `<div class="dash">
@@ -716,7 +716,7 @@ function renderDashboard() {
     ${tile("5/16/9/20", "ESSEN", "var(--pink)", `<b style="font-size:24px">${kc} <span style="font-size:13px;color:var(--muted);font-weight:600">von ${goal} kcal</span></b>${bar(kc / goal, kc > goal && !CK.excToday ? "var(--red)" : "var(--pink)")}<span style="font-size:12px;color:var(--muted)">${CK.excToday ? "Ausnahmetag, zählt heute nicht 🎉" : kc <= goal ? "noch " + (goal - kc) + " frei" : kc - goal + " drüber"}</span>`)}
     ${tile("9/16/13/20", cy.day ? `ZYKLUS · TAG ${cy.day}` : "ZYKLUS", "var(--pink)", cy.day ? `<b style="font-size:16px">${cy.phase}</b><span style="font-size:12px;color:#C9CBD1;line-height:1.45">${cy.tips[1] || cy.tips[0]}</span><span style="font-size:12px;color:var(--muted)">Periode in ca. ${cy.left} Tagen</span>` : `<span style="font-size:13px;color:var(--muted)">Noch keine Daten</span>`, "#2E2428")}
     ${tile("1/20/4/25", "SCHLAF", "#C3B1E1", `<b style="font-size:22px">${h.sleep_min ? fmt(h.sleep_min) : "–"}</b><span style="font-size:12px;color:var(--muted)">${h.sleep_deep_min ? "Tief " + fmt(h.sleep_deep_min) : "Screenshot an Kitty schicken"}</span>`)}
-    ${tile("4/20/7/25", "TRAINING", "#A8D5BA", `<b style="font-size:22px">${run} <span style="font-size:13px;color:var(--muted);font-weight:600">/ 30 Min</span></b>${bar(run / 30, "#A8D5BA")}<button class="qbtn" style="background:#25302A" data-act="run">+ Laufband</button>`)}
+    ${tile("4/20/7/25", "TRAINING", "#A8D5BA", `<b style="font-size:22px">${run} <span style="font-size:13px;color:var(--muted);font-weight:600">/ 10 Min</span></b>${bar(run / 10, "#A8D5BA")}<button class="qbtn" style="background:#25302A" data-act="run">+ Laufband</button>`)}
     ${tile("7/20/10/25", "GEWICHT", "#F2C878", `<b style="font-size:22px">${wl ? String(wl.kg).replace(".", ",") + " kg" : "–"}</b><span style="font-size:12px;color:var(--muted)">${wl && w7 && w7 !== wl ? ((wl.kg - w7.kg) > 0 ? "+" : "") + (wl.kg - w7.kg).toFixed(1).replace(".", ",") + " kg diese Woche" : "letzte 30 Tage"}</span>`)}
     ${tile("10/20/13/25", "SERIEN", "var(--pink)", `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center">${[["Wasser", sW, "#9DB4D8"], ["Kalorien", sK, "#F4B6C6"], ["Laufband", sR, "#A8D5BA"]].map(([n, v, c]) => `<div><b style="font-size:22px;color:${c}">${v}</b><span style="display:block;font-size:11px;color:var(--muted)">${n}</span></div>`).join("")}</div>`)}
   </div>`;
@@ -752,7 +752,7 @@ function pastHealth(d) {
   return `<div class="grid2">
     ${pcard("ESSEN", "var(--pink)", x.kc ? x.kc + " kcal" : "–", x.exc ? "Ausnahmetag 🎉" : x.kc ? (x.kc <= x.goal ? `${x.goal - x.kc} unter Ziel ✓` : `${x.kc - x.goal} über Ziel`) : "nichts eingetragen")}
     ${pcard("WASSER", "var(--blue)", (x.water / 1000).toFixed(2).replace(".", ",") + " l", x.water >= 2000 ? "Ziel geschafft ✓" : "Ziel 2 l")}
-    ${pcard("BEWEGUNG", "#A8D5BA", x.h.steps != null ? x.h.steps.toLocaleString("de-DE") + " Schritte" : "–", `${x.run} Min Training${x.run >= 30 ? " ✓" : ""}`)}
+    ${pcard("BEWEGUNG", "#A8D5BA", x.h.steps != null ? x.h.steps.toLocaleString("de-DE") + " Schritte" : "–", `${x.run} Min Training${x.run >= 10 ? " ✓" : ""}`)}
     ${pcard("SCHLAF", "#C3B1E1", x.h.sleep_min ? fmt(x.h.sleep_min) : "–", x.h.sleep_deep_min ? `Tief ${fmt(x.h.sleep_deep_min)}` : "")}
     ${pcard("GEWICHT", "#F2C878", x.w ? String(x.w.kg).replace(".", ",") + " kg" : "–", x.w && x.w.date !== d ? `zuletzt gewogen am ${+x.w.date.slice(8)}.${+x.w.date.slice(5, 7)}.` : x.w ? "an dem Tag gewogen" : "")}
     ${pcard(x.cy.day ? `ZYKLUS · TAG ${x.cy.day}` : "ZYKLUS", "var(--pink)", x.cy.phase || "–", x.h.active_kcal ? `${Math.round(x.h.active_kcal)} aktive kcal` : "")}
@@ -780,7 +780,7 @@ function pastStart(d) {
   const goals = [
     ["Top 3", tk.top.length ? `${tk.top.filter((t) => doneOn(t, d)).length} von ${tk.top.length}` : "keine gewählt", tk.top.length && tk.top.every((t) => doneOn(t, d))],
     ["2 Liter Wasser", (x.water / 1000).toFixed(2).replace(".", ",") + " l", x.water >= 2000],
-    ["30 Min Laufband", x.run + " Min", x.run >= 30],
+    ["Laufband", x.run + " Min", x.run >= 10],
     ["Kalorien", x.exc ? "Ausnahmetag" : x.kc ? x.kc + " kcal" : "–", x.exc || (x.kc > 0 && x.kc <= x.goal)],
   ], n = goals.filter((g) => g[2]).length;
   const msg = n >= 4 ? "Ein richtig starker Tag! 🌸" : n >= 2 ? "Ein guter Tag." : "Auch solche Tage gehören dazu.";
@@ -854,7 +854,7 @@ document.addEventListener("click", (e) => {
   if (a === "mic") startMic();
   if (a === "new") openNew();
   if (a === "water") { saveHealth({ water_app_ml: (CK.h?.water_app_ml || 0) + 250 }); Kitty.say("water"); }
-  if (a === "run") { const r = (CK.h?.treadmill_min || 0) >= 30 ? 0 : (CK.h?.treadmill_min || 0) + 10; saveHealth({ treadmill_min: r }); if (r) Kitty.say("run"); }
+  if (a === "run") { const r = (CK.h?.treadmill_min || 0) >= 30 ? 0 : (CK.h?.treadmill_min || 0) + 10; saveHealth({ treadmill_min: r }); if (r >= 30) Kitty.say("run", "30 Minuten! Bonus geschafft, ich bin so stolz auf dich! 🌟"); else if (r) Kitty.say("run"); }
   if (a === "place") saveDay({ place: DAY.place === "office" ? "home" : "office" });
   if (a === "dartsyes") { saveDay({ darts: true }); addDarts(); Kitty.say("dartsYes"); }
   if (a === "dartsno") saveDay({ darts: false });
@@ -908,7 +908,7 @@ async function toggleStar(id) {
 function goalTap(id) {
   if (id === "pick") { S.tab = "aufgaben"; render(); return; }
   if (id === "water") { saveHealth({ water_app_ml: (CK.h?.water_app_ml || 0) + 250 }); Kitty.say("water"); return; }
-  if (id === "run") { const r = (CK.h?.treadmill_min || 0) >= 30 ? 0 : (CK.h?.treadmill_min || 0) + 10; saveHealth({ treadmill_min: r }); if (r) Kitty.say("run"); return; }
+  if (id === "run") { const r = (CK.h?.treadmill_min || 0) >= 30 ? 0 : (CK.h?.treadmill_min || 0) + 10; saveHealth({ treadmill_min: r }); if (r >= 30) Kitty.say("run", "30 Minuten! Bonus geschafft, ich bin so stolz auf dich! 🌟"); else if (r) Kitty.say("run"); return; }
   if (id === "darts") { window.open("https://lilalena21.github.io/Darts/", "_blank", "noopener"); return; }
   if (id.startsWith("t:")) toggle(id.slice(2));
 }
