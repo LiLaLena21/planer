@@ -38,6 +38,6 @@ jobs:
         if: failure()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          grep -E "^e: |error:|What went wrong|FAILURE|Could not|> " $RUNNER_TEMP/build.log | head -60 > err.txt || true
+          (grep -E "^e: |What went wrong" -A4 $RUNNER_TEMP/build.log | head -60; echo ----; tail -40 $RUNNER_TEMP/build.log) > err.txt 2>&1 || echo "kein Gradle-Log, Fehler vorher" > err.txt
           gh release delete health-bridge-log -y --cleanup-tag || true
           gh release create health-bridge-log --prerelease --title "Build-Fehler" --notes-file err.txt
