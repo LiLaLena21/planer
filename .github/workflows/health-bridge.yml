@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "17" }
       - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
@@ -25,7 +25,7 @@ jobs:
         env:
           KS_FILE: ${{ runner.temp }}/release.jks
           KS_PASS: ${{ secrets.KS_PASS || 'temp-build' }}
-        run: gradle :app:assembleRelease --no-daemon
+        run: gradle :app:assembleRelease --no-daemon 2>&1 | tee $RUNNER_TEMP/build.log; test ${PIPESTATUS[0]} -eq 0
       - run: cp android/app/build/outputs/apk/release/app-release.apk health-bruecke.apk
       - uses: softprops/action-gh-release@v2
         with:
@@ -34,3 +34,10 @@ jobs:
           body: "Neueste Version der Health Brücke. Auf dem Handy die APK herunterladen und installieren."
           files: health-bruecke.apk
           make_latest: true
+      - name: Fehlerlog veröffentlichen
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          grep -E "^e: |error:|What went wrong|FAILURE|Could not|> " $RUNNER_TEMP/build.log | head -60 > err.txt || true
+          gh release delete health-bridge-log -y --cleanup-tag || true
+          gh release create health-bridge-log --prerelease --title "Build-Fehler" --notes-file err.txt
