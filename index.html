@@ -205,6 +205,10 @@ h1{background:linear-gradient(90deg,#F5F5F7 40%,#F4B6C6);-webkit-background-clip
 .dash{flex:1;min-height:0;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));gap:12px;height:100%}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:hidden}
 .tile .tl{gap:6px}
+
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;color:var(--text);font:inherit;cursor:pointer;min-width:0}
+.mini b{font-size:18px}.mini small{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -392,7 +396,25 @@ function renderStart() {
     </section>
     <div class="goals">${g.map((x) => `<button class="goal ${x.on ? "on" : ""}" data-goal="${esc(x.id)}"><span class="dotc">${x.on ? TICK : ""}</span><span style="min-width:0"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></button>`).join("")}</div>
     ${next ? `<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:12px"><div class="cap" style="width:40px;height:40px;padding:0;align-items:center;background:${color(next)}">${ICON.event}</div><div style="display:flex;flex-direction:column"><span style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.08em">ALS NÄCHSTES · ${inMin < 60 ? "IN " + inMin + " MIN" : "UM " + next.due_time.slice(0, 5)}</span><span style="font-size:15px;font-weight:600">${esc(next.title)}</span></div></div>` : ""}
-    ${!HH.user ? hhSection() : ""}`;
+    ${HH.user ? startExtras() : hhSection()}`;
+}
+// Unter den Zielen: schnelle Knöpfe, Mini-Kacheln und was als Nächstes kommt
+function startExtras() {
+  const t = todayISO(), h = CK.h || {}, kc = Math.round(CK.kcal || 0), goal = CK.goal || 1400, cy = cycleInfo();
+  const fmt = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  const hhT = hhToday(), hhOpen = hhT.filter((x) => x.status !== "done");
+  const A = HH.assign, hhTxt = DAY.place === "office" ? "Bürotag, Pause" : A && A.status === "period" ? "Heute frei" : A && A.status === "busy" ? "Viel los, frei" : hhT.length ? (hhOpen.length ? `${hhOpen.length} offen` : "fertig!") : "nichts für dich";
+  const mini = (tab, label, col, val, sub) => `<button class="mini" data-tab="${tab}"><span class="hl" style="color:${col}">${label}</span><b>${val}</b><small>${sub}</small></button>`;
+  const tom = S.tasks.filter((x) => occursOn(x, todayISO(1)) && x.kind === "event" && x.status === "open").sort((a, b) => (a.due_time || "").localeCompare(b.due_time || ""));
+  const evening = nowMin() >= 17 * 60;
+  return `<div class="btnrow"><button class="qbtn" style="background:#2A3340" data-act="water">+ Glas Wasser</button><button class="qbtn" style="background:#25302A" data-act="run">+ 10 Min Laufband</button></div>
+    <div class="minis">
+      ${mini("gesundheit", "ESSEN", "var(--pink)", `${kc} kcal`, kc <= goal ? `noch ${goal - kc} frei` : `${kc - goal} drüber`)}
+      ${mini("gesundheit", "SCHLAF", "#C3B1E1", h.sleep_min ? fmt(h.sleep_min) : "–", h.sleep_min ? "letzte Nacht" : "Screenshot an Kitty")}
+      ${mini("gesundheit", cy.day ? `ZYKLUS · TAG ${cy.day}` : "ZYKLUS", "var(--pink)", cy.phase ? esc(cy.phase.split(" ")[0]) : "–", cy.day ? `Periode in ca. ${cy.left} T.` : "")}
+      ${mini("haushalt", "HAUSHALT", "#C3B1E1", hhTxt, `${weekDone()} Blüten diese Woche`)}
+    </div>
+    ${evening && tom.length ? `<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px"><span class="hl" style="color:var(--blue)">MORGEN</span>${tom.slice(0, 3).map((x) => `<span style="font-size:14px">${x.due_time && !x.all_day ? `<b style="color:var(--muted);font-weight:600">${x.due_time.slice(0, 5)}</b> ` : ""}${esc(x.title)}</span>`).join("")}</div>` : ""}`;
 }
 
 // ---------- Gesundheitsdaten (Projekt "Weight") ----------
