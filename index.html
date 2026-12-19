@@ -215,6 +215,9 @@ h1{background:linear-gradient(90deg,#F5F5F7 40%,#F4B6C6);-webkit-background-clip
 .daybar .daylbl small{display:block;font-size:11px;font-weight:500;color:var(--pink)}
 .daybar .navbtn:disabled{opacity:.3}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+.pastmode button:not(.navbtn):not(.daylbl):not([data-group]):not([data-hhsec]), .pastmode a, .pastmode [data-edit], .pastmode textarea, .pastmode .dump{pointer-events:none}
+.pastmode .inbox, .pastmode .btnrow{display:none}
 </style>
 </head>
 <body>
@@ -258,7 +261,8 @@ const S = { user: null, tasks: [], settings: null, tab: "start", filter: "Alle",
 
 // ---------- Hilfen ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const todayISO = (off = 0) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date(Date.now() + off * 86400000));
+const realToday = (off = 0) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date(Date.now() + off * 86400000));
+let todayISO = realToday;
 const nowMin = () => { const p = new Intl.DateTimeFormat("de-DE", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).split(":"); return +p[0] * 60 + +p[1]; };
 const nowHM = () => new Intl.DateTimeFormat("de-DE", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
 const toMin = (t) => t ? +t.slice(0, 2) * 60 + +t.slice(3, 5) : null;
@@ -721,7 +725,7 @@ function renderDashboard() {
 // ---------- Zurückblättern (Start, Aufgaben, Gesundheit, Haushalt) ----------
 const PAST_MAX = 34;
 function dayBar() {
-  const d = S.past || todayISO(), back = Math.round((Date.parse(todayISO()) - Date.parse(d)) / 86400000);
+  const d = S.past || realToday(), back = Math.round((Date.parse(realToday()) - Date.parse(d)) / 86400000);
   const lbl = !S.past ? "Heute" : back === 1 ? "Gestern" : longDate(d);
   return `<div class="daybar"><button class="navbtn" data-pday="-1" aria-label="Tag zurück" ${back >= PAST_MAX ? "disabled" : ""}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button class="daylbl" data-pday="0">${lbl}${S.past ? ` <small>zurück zu heute</small>` : ""}</button>
@@ -729,9 +733,9 @@ function dayBar() {
 }
 function pastDay(step) {
   if (step === 0) { S.past = null; render(); return; }
-  const cur = S.past || todayISO(), d = new Date(cur + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + step);
+  const cur = S.past || realToday(), d = new Date(cur + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + step);
   const iso = d.toISOString().slice(0, 10);
-  S.past = iso >= todayISO() ? null : iso; render();
+  S.past = iso >= realToday() ? null : iso; render();
 }
 const dayOf = (iso) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date(iso));
 const doneOn = (x, d) => x.repeat ? (x.done_dates || []).includes(d) : x.status === "done" && x.done_at && dayOf(x.done_at) === d;
@@ -796,9 +800,21 @@ function render() {
   const scroll = main.scrollTop;
   const dash = S.tab === "start" && WIDE();
   document.getElementById("app").classList.toggle("wide", dash);
-  const titles = { start: "Dein Tag", aufgaben: "Aufgaben", gesundheit: "Gesundheit", haushalt: "Haushalt" };
-  if (S.past && !titles[S.tab]) S.past = null;
-  main.innerHTML = S.past ? `<h1>${titles[S.tab]}</h1>${dayBar()}` + ({ start: pastStart, aufgaben: (d) => pastTasks(d).html, gesundheit: pastHealth, haushalt: pastHH })[S.tab](S.past) : dash ? renderDashboard() : ({ start: renderStart, aufgaben: renderAufgaben, gesundheit: renderGesundheit, haushalt: renderHaushalt, kalender: renderKalender })[S.tab]();
+  if (S.past && !["start", "aufgaben", "gesundheit", "haushalt"].includes(S.tab)) S.past = null;
+  // Früherer Tag: dieselben Bildschirme, nur mit den Daten dieses Tages (nur ansehen)
+  const keep = S.past ? { h: CK.h, kcal: CK.kcal, exc: CK.excToday, day: { ...DAY }, assign: HH.assign } : null;
+  if (S.past) {
+    const base = Date.parse(S.past + "T12:00:00Z");
+    todayISO = (off = 0) => new Date(base + off * 86400000).toISOString().slice(0, 10);
+    CK.h = (CK.days || []).find((x) => x.date === S.past) || null; CK.kcal = (CK.kcalDays || {})[S.past] || 0; CK.excToday = !!CK.exc?.has(S.past);
+    Object.assign(DAY, { place: "home", darts: false }); HH.assign = null;
+  }
+  main.classList.toggle("pastmode", !!S.past);
+  try {
+  main.innerHTML = dash && !S.past ? renderDashboard() : ({ start: renderStart, aufgaben: renderAufgaben, gesundheit: renderGesundheit, haushalt: renderHaushalt, kalender: renderKalender })[S.tab]();
+  } finally {
+    if (keep) { todayISO = realToday; CK.h = keep.h; CK.kcal = keep.kcal; CK.excToday = keep.exc; Object.assign(DAY, keep.day); HH.assign = keep.assign; }
+  }
   const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, dash ? 540 : 420);
   main.scrollTop = scroll;
   S.anim = "";
