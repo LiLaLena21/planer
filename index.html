@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="kitty.js"></script>
 <style>
 :root{--bg:#1C1D20;--card:#26282C;--line:#313338;--text:#F5F5F7;--muted:#A9ACB3;--dim:#7F838B;--pink:#F4B6C6;--blue:#9DB4D8;--red:#FF9C9C;--nav:#212226}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -79,6 +80,45 @@ nav button.on{color:var(--pink)}
 .kt small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .ckline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 2px}
 .ckline b{color:var(--text);font-weight:600}
+/* Kitty */
+.kitty{position:relative;width:100%;border-radius:18px;overflow:hidden;background:#2A2629}
+.kitty svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.kbubble{position:absolute;background:#fff;color:#2A2B2F;padding:8px 12px;font-size:13px;font-weight:600;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
+.kclock{position:absolute;right:10px;bottom:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(28,29,32,.55);border-radius:8px;padding:2px 7px}
+.kpet{position:absolute;border:0;background:transparent;border-radius:40%;cursor:pointer;padding:0}
+.kpet:focus-visible{outline:2px solid var(--pink)}
+.kb{animation:kb 3.6s ease-in-out infinite}.kbs{animation:kb 5s ease-in-out infinite}
+@keyframes kb{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.025)}}
+.h1{animation:kz 1.4s ease-out infinite}.h2{animation:kz 1.4s .5s ease-out infinite;opacity:0}
+.k-z{animation:kz 2.4s ease-in-out infinite}.k-z2{animation:kz 2.4s 1.2s ease-in-out infinite;opacity:0}
+@keyframes kz{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-24px) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.kb,.kbs,.h1,.h2,.k-z,.k-z2{animation:none}.h2,.k-z2{opacity:1}}
+/* Start */
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #3A3C42;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
+.hero{background:var(--card);border-radius:22px;padding:10px 10px 14px;display:flex;flex-direction:column;gap:12px}
+.bar{flex:1;height:10px;border-radius:5px;background:#35373C;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);border-radius:5px;transition:width .4s}
+.goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.goal{border:0;border-radius:16px;padding:10px 12px;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:var(--card)}
+.goal.on{background:#33292D}.goal .dotc{width:24px;height:24px;border-radius:12px;background:#3A3C42;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.goal.on .dotc{background:var(--pink)}.goal b{font-size:14px;font-weight:600;display:block}.goal small{font-size:11px;color:var(--muted)}
+.btnrow{display:flex;gap:8px}.btnp{flex:1;min-height:44px;border-radius:12px;border:0;background:var(--pink);color:var(--bg);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.btng{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#35373C;color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+/* Gesundheit */
+.hcard{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.hl{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.qbtn{flex:1;min-height:46px;border:0;border-radius:14px;color:var(--text);font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+/* Tabs */
+nav button{min-width:56px!important;font-size:11px!important}
+/* Mochi */
+.panda{transform-origin:50% 100%;animation:pbreath 3s ease-in-out infinite}
+.peyes{transform-origin:29px 24px;animation:pblink 5s infinite}
+.leaf{transform-origin:44px 36px;animation:leaf 2.6s ease-in-out infinite}
+.happy .panda{animation:phop .8s ease-out}
+@keyframes pbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.03,.98)}}
+@keyframes pblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.15)}}
+@keyframes leaf{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+@keyframes phop{0%,100%{transform:none}30%{transform:translateY(-10px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.dartslink{align-self:flex-start;margin-top:4px;min-height:32px;padding:0 10px;border-radius:10px;background:#2A3340;color:var(--text);font-size:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.hsec{background:var(--card);border-radius:16px;overflow:hidden}.hsec>button{width:100%;min-height:52px;border:0;background:none;color:var(--text);font:inherit;padding:0 14px;display:flex;align-items:center;gap:10px;cursor:pointer}
 /* Aufgaben */
 .inbox{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:4px 4px 4px 16px}
 .inbox textarea{flex:1;background:transparent;border:0;color:var(--text);font:inherit;font-size:15px;outline:none;min-width:0;resize:none;height:24px;max-height:120px;padding:10px 0;line-height:1.35}
@@ -158,9 +198,11 @@ nav button.on{color:var(--pink)}
   <div class="bg" aria-hidden="true"><svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><defs><radialGradient id="pgx" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="24"><stop offset="0" stop-color="#D9577A"/><stop offset="0.22" stop-color="#F39AB4"/><stop offset="0.55" stop-color="#FAD0DC"/><stop offset="1" stop-color="#FFF3F6"/></radialGradient><radialGradient id="bdx" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#FBD0DC"/><stop offset="1" stop-color="#E2789A"/></radialGradient></defs><path d="M398 8 C360 18 336 30 300 34 C278 36 262 44 240 58" stroke="#4A3A3F" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M330 26 C326 40 318 52 304 62" stroke="#4A3A3F" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M282 38 C276 30 268 24 258 22" stroke="#4A3A3F" stroke-width="2" fill="none" stroke-linecap="round"/><g transform="translate(256 22) rotate(-70) scale(1)"><path d="M0 0 L0 -6" stroke="#5B4148" stroke-width="1.4"/><ellipse cx="0" cy="-11" rx="4.2" ry="6" fill="url(#bdx)"/><path d="M-3 -6 Q0 -9 3 -6" stroke="#7A5560" stroke-width="1" fill="none"/></g><g transform="translate(240 58) rotate(-110) scale(0.9)"><path d="M0 0 L0 -6" stroke="#5B4148" stroke-width="1.4"/><ellipse cx="0" cy="-11" rx="4.2" ry="6" fill="url(#bdx)"/><path d="M-3 -6 Q0 -9 3 -6" stroke="#7A5560" stroke-width="1" fill="none"/></g><g transform="translate(352 30) rotate(15) scale(1.25)" opacity="1"><g fill="url(#pgx)" stroke="#F4A9BF" stroke-width="0.35"><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(-2.1) scale(0.94)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(73.8) scale(0.93)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(144.4) scale(0.97)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(210.7) scale(0.99)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(282.4) scale(0.98)"/></g><circle r="2.6" fill="#C2456A"/><line x1="0" y1="0" x2="-0.9" y2="-7.3" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-0.9" cy="-7.3" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="4.1" y2="-9.0" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="4.1" cy="-9.0" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="5.5" y2="-5.5" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="5.5" cy="-5.5" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="10.1" y2="-1.9" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="10.1" cy="-1.9" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="8.1" y2="2.0" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="8.1" cy="2.0" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="5.0" y2="5.2" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="5.0" cy="5.2" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="2.7" y2="7.5" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="2.7" cy="7.5" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="0.7" y2="7.4" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="0.7" cy="7.4" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-3.8" y2="9.1" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-3.8" cy="9.1" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-6.5" y2="6.2" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-6.5" cy="6.2" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-8.2" y2="1.5" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-8.2" cy="1.5" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-7.0" y2="-1.7" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-7.0" cy="-1.7" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-6.6" y2="-4.0" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-6.6" cy="-4.0" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-3.3" y2="-7.8" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-3.3" cy="-7.8" r="0.95" fill="#F2C878"/></g><g transform="translate(304 64) rotate(-25) scale(1.05)" opacity="1"><g fill="url(#pgx)" stroke="#F4A9BF" stroke-width="0.35"><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(-2.2) scale(1.00)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(71.4) scale(0.96)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(147.5) scale(1.01)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(212.9) scale(0.99)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(288.3) scale(1.03)"/></g><circle r="2.6" fill="#C2456A"/><line x1="0" y1="0" x2="0.5" y2="-8.0" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="0.5" cy="-8.0" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="4.1" y2="-6.2" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="4.1" cy="-6.2" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="7.4" y2="-6.2" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="7.4" cy="-6.2" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="8.3" y2="-2.8" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="8.3" cy="-2.8" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="9.3" y2="0.9" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="9.3" cy="0.9" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="6.6" y2="6.1" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="6.6" cy="6.1" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="2.7" y2="7.6" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="2.7" cy="7.6" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-0.5" y2="9.1" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-0.5" cy="9.1" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-3.9" y2="7.7" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-3.9" cy="7.7" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-8.6" y2="5.6" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-8.6" cy="5.6" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-9.1" y2="2.1" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-9.1" cy="2.1" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-9.4" y2="-1.0" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-9.4" cy="-1.0" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-7.9" y2="-6.9" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-7.9" cy="-6.9" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-2.8" y2="-7.5" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-2.8" cy="-7.5" r="0.95" fill="#F2C878"/></g><g transform="translate(272 44) rotate(40) scale(0.85)" opacity="1"><g fill="url(#pgx)" stroke="#F4A9BF" stroke-width="0.35"><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(-1.4) scale(1.01)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(66.3) scale(0.98)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(140.0) scale(0.94)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(210.7) scale(1.02)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(283.6) scale(0.95)"/></g><circle r="2.6" fill="#C2456A"/><line x1="0" y1="0" x2="-0.3" y2="-10.0" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-0.3" cy="-10.0" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="2.8" y2="-8.1" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="2.8" cy="-8.1" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="8.0" y2="-6.2" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="8.0" cy="-6.2" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="9.9" y2="-1.4" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="9.9" cy="-1.4" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="8.3" y2="1.4" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="8.3" cy="1.4" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="8.1" y2="6.0" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="8.1" cy="6.0" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="2.4" y2="7.1" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="2.4" cy="7.1" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="0.7" y2="7.8" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="0.7" cy="7.8" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-3.2" y2="8.1" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-3.2" cy="8.1" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-6.3" y2="4.8" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-6.3" cy="4.8" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-7.9" y2="3.0" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-7.9" cy="3.0" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-8.8" y2="-1.7" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-8.8" cy="-1.7" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-6.6" y2="-6.8" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-6.6" cy="-6.8" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-3.9" y2="-8.3" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-3.9" cy="-8.3" r="0.95" fill="#F2C878"/></g><g transform="translate(384 58) rotate(70) scale(0.9)" opacity="1"><g fill="url(#pgx)" stroke="#F4A9BF" stroke-width="0.35"><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(2.1) scale(0.93)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(76.8) scale(1.02)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(148.5) scale(1.02)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(214.7) scale(0.97)"/><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" transform="rotate(283.2) scale(1.00)"/></g><circle r="2.6" fill="#C2456A"/><line x1="0" y1="0" x2="-0.9" y2="-7.2" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-0.9" cy="-7.2" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="2.7" y2="-7.1" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="2.7" cy="-7.1" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="5.4" y2="-4.7" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="5.4" cy="-4.7" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="7.0" y2="-2.7" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="7.0" cy="-2.7" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="8.2" y2="0.9" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="8.2" cy="0.9" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="8.6" y2="5.2" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="8.6" cy="5.2" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="3.0" y2="6.9" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="3.0" cy="6.9" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="0.6" y2="8.2" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="0.6" cy="8.2" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-3.0" y2="6.8" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-3.0" cy="6.8" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-8.8" y2="5.7" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-8.8" cy="5.7" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-8.5" y2="2.0" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-8.5" cy="2.0" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-7.3" y2="-0.8" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-7.3" cy="-0.8" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-6.4" y2="-4.7" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-6.4" cy="-4.7" r="0.95" fill="#F2C878"/><line x1="0" y1="0" x2="-2.6" y2="-7.1" stroke="#F7C6D3" stroke-width="0.6"/><circle cx="-2.6" cy="-7.1" r="0.95" fill="#F2C878"/></g><g transform="translate(210 120) rotate(200) scale(0.5)" opacity="0.2"><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" fill="url(#pgx)"/></g><g transform="translate(330 170) rotate(140) scale(0.42)" opacity="0.28"><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" fill="url(#pgx)"/></g><g transform="translate(150 260) rotate(230) scale(0.38)" opacity="0.22"><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" fill="url(#pgx)"/></g><g transform="translate(360 420) rotate(170) scale(0.4)" opacity="0.2"><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" fill="url(#pgx)"/></g><g transform="translate(40 560) rotate(210) scale(0.36)" opacity="0.18"><path d="M0 0 C-10 -4 -12.5 -17 -6 -23.5 Q-3 -26 0 -21.5 Q3 -26 6 -23.5 C12.5 -17 10 -4 0 0 Z" fill="url(#pgx)"/></g></svg></div>
   <main id="main"></main>
   <nav id="nav" hidden>
-    <button data-tab="heute" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Heute</button>
-    <button data-tab="aufgaben"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Aufgaben</button>
-    <button data-tab="kalender"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Kalender</button>
+    <button data-tab="start" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Start</button>
+    <button data-tab="aufgaben"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Aufgaben</button>
+    <button data-tab="gesundheit"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.7 1.2 5.2 3 1.5-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>Gesundheit</button>
+    <button data-tab="haushalt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/></svg>Haushalt</button>
+    <button data-tab="kalender"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v15H3zM16 2v4M8 2v4M3 10h18"/></svg>Kalender</button>
   </nav>
 </div>
 
@@ -188,7 +230,7 @@ const ICON = {
   bot: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4B6C6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>',
 };
 
-const S = { user: null, tasks: [], settings: null, tab: "heute", filter: "Alle", more: false, open: {}, mood: "idle", anim: "", calY: 0, calM: 0, selDay: null, toast: "", busy: false, rec: null, draft: "" };
+const S = { user: null, tasks: [], settings: null, tab: "start", filter: "Alle", more: false, open: {}, mood: "idle", anim: "", calY: 0, calM: 0, selDay: null, toast: "", busy: false, rec: null, draft: "" };
 
 // ---------- Hilfen ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -231,7 +273,7 @@ async function toggle(id) {
   const done = !isDone(t, day);
   if (t.repeat) { const set = new Set(t.done_dates || []); done ? set.add(day) : set.delete(day); t.done_dates = [...set]; }
   else { t.status = done ? "done" : "open"; t.done_at = done ? new Date().toISOString() : null; }
-  if (done) react(t.kind === "event" ? "proud" : "happy"); else if (S.mood === "curled") S.mood = "idle";
+  if (done) { const g = goalsList().filter((x) => !x.link); Kitty.say(g.length && g.every((x) => x.on || (x.id === "t:" + t.id)) ? "done" : t.kind === "event" ? "event" : "task"); }
   checkAllDone();
   render();
   await sb.from("planner_tasks").update(t.repeat ? { done_dates: t.done_dates } : { status: t.status, done_at: t.done_at }).eq("id", id);
@@ -269,115 +311,225 @@ function catHTML() {
   return { pic: `<div class="cat">${fx}${pic}</div>`, says };
 }
 
-// ---------- Heute ----------
-function looseList(all) {
+// ---------- Heute / Start ----------
+function looseList() {
   const t = todayISO();
   const list = S.tasks.filter((x) => x.kind === "task" && !x.due_time && (x.repeat
     ? x.status === "open" && occursOn(x, t)
     : ((x.due_date && x.due_date <= t) || !x.due_date) && (x.status === "open" || doneToday(x))));
-  list.push(...hhToday());
-  const rank = (x) => (isDone(x, t) ? 9 : x.hh ? 2 : x.repeat ? 1 : !x.due_date ? 3 : x.due_date < t ? 0 : 1);
-  list.sort((a, b) => rank(a) - rank(b));
-  return all ? list : list;
+  const rank = (x) => (isDone(x, t) ? 9 : x.repeat ? 1 : !x.due_date ? 3 : x.due_date < t ? 0 : 1);
+  return list.sort((a, b) => rank(a) - rank(b));
 }
-function renderHeute() {
-  const t = todayISO();
-  const slots = S.tasks.filter((x) => occursOn(x, t) && x.due_time && !x.all_day && (x.repeat ? x.status === "open" : x.status === "open" || x.status === "done"))
-    .map((x) => ({ ...x, start: toMin(x.due_time) }));
-  const st = S.settings;
-  if (st && st.telegram_chat_id) {
-    slots.push({ id: "m", bot: true, title: "Morgen-Check-in", start: toMin(st.morning_time), range: `${st.morning_time.slice(0, 5)} · Telegram` });
-    slots.push({ id: "e", bot: true, title: "Abend-Rückblick", start: toMin(st.evening_time), range: `${st.evening_time.slice(0, 5)} · Telegram` });
-  }
-  slots.sort((a, b) => a.start - b.start);
-  const allDay = S.tasks.filter((x) => occursOn(x, t) && x.all_day && x.kind === "event" && x.status === "open");
-  const n = nowMin();
-  let html = "", nowDone = false;
+// Zeitleiste eines Tages (ohne Kittys Check-ins)
+function timelineHTML(day) {
+  const slots = S.tasks.filter((x) => occursOn(x, day) && x.due_time && !x.all_day && (x.repeat ? x.status === "open" : x.status === "open" || x.status === "done"))
+    .map((x) => ({ ...x, start: toMin(x.due_time) })).sort((a, b) => a.start - b.start);
+  const allDay = S.tasks.filter((x) => occursOn(x, day) && x.all_day && x.kind === "event" && x.status === "open");
+  const isToday = day === todayISO(), n = nowMin();
+  let html = "", nowDone = !isToday;
   const nowLine = `<div class="now"><span class="t">${nowHM()}</span><i></i><b></b></div>`;
   for (const s of slots) {
     if (!nowDone && s.start > n) { html += nowLine; nowDone = true; }
-    if (s.bot) {
-      const past = s.start <= n;
-      html += `<div class="slot"><span class="t">${hm(s.start)}</span><div class="cap" style="height:44px;background:#2E3035;opacity:${past ? .45 : 1}">${ICON.bot}</div><div class="body"><span class="range">${s.range}</span><span class="title" style="color:${past ? "#8A8E96" : "var(--text)"}">${s.title}</span></div><span style="width:34px"></span></div>`;
-      continue;
-    }
-    const d = isDone(s, t);
+    const d = isDone(s, day), past = day < todayISO() || (isToday && s.start + (s.duration_min || 30) <= n);
     const h = s.kind === "event" && s.duration_min ? Math.max(44, Math.min(110, Math.round(s.duration_min * 0.6))) : 44;
     const end = s.duration_min ? "–" + hm(s.start + s.duration_min) : "";
+    const darts = /darts/i.test(s.title);
     html += `<div class="slot"><span class="t">${hm(s.start)}</span>
-      <div class="cap" style="height:${h}px;background:${color(s)};opacity:${d ? .45 : 1}">${ICON[s.kind === "event" ? "event" : "task"]}</div>
-      <div class="body" data-edit="${s.id}"><span class="range">${hm(s.start)}${end} · ${s.area === "arbeit" ? "Arbeit" : "Privat"}</span><span class="title ${d ? "strike" : ""}">${esc(s.title)}${repMark(s)}</span></div>
+      <div class="cap" style="height:${h}px;background:${color(s)};opacity:${d || past ? .45 : 1}">${ICON[s.kind === "event" ? "event" : "task"]}</div>
+      <div class="body" data-edit="${s.id}"><span class="range">${hm(s.start)}${end} · ${s.area === "arbeit" ? "Arbeit" : "Privat"}</span><span class="title ${d ? "strike" : ""}">${esc(s.title)}${repMark(s)}</span>
+      ${darts ? `<a href="https://lilalena21.github.io/Darts/" target="_blank" rel="noopener" class="dartslink">Darts-App öffnen</a>` : ""}</div>
       <button class="check ${d ? "done" : ""}" data-toggle="${s.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button></div>`;
   }
   if (!nowDone && slots.length) html += nowLine;
-  if (!slots.length) html = `<p class="empty">Heute stehen keine Termine an.</p>`;
-
-  const loose = looseList();
-  const openCount = loose.filter((x) => !isDone(x, t)).length;
-  const shown = S.more ? loose : loose.slice(0, 3);
-  const cat = catHTML();
-  const rows = shown.map((x) => {
-    const d = isDone(x, t), od = !d && !x.repeat && x.due_date && x.due_date < t;
-    if (x.hh) return `<div class="lrow">${HOUSE}<span class="tt ${d ? "strike" : ""}">${esc(x.title)}</span><button class="check ${d ? "done" : ""}" data-hh="${esc(x.hh.id)}" aria-label="Im Haushaltsplan stempeln"><span>${d ? TICK : ""}</span></button></div>`;
-    return `<div class="lrow"><span class="dot" style="background:${color(x)}"></span><span class="tt ${d ? "strike" : ""}" data-edit="${x.id}">${esc(x.title)}${repMark(x)}</span>${od ? `<span class="od">überfällig</span>` : ""}<button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button></div>`;
-  }).join("") || `<div class="lrow"><span class="tt" style="color:var(--muted)">Nichts offen. Schön!</span></div>`;
-  const more = loose.length > 3 ? `<button class="more" data-act="more" aria-expanded="${S.more}">${S.more ? "Weniger anzeigen" : `+${loose.length - 3} weitere`}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:${S.more ? "rotate(180deg)" : "none"}"><path d="M6 9l6 6 6-6"/></svg></button>` : "";
-
-  return `<div style="display:flex;flex-direction:column;gap:4px"><p class="sub">${longDate(t)}</p><h1>Heute</h1></div>
-    ${renderCockpit()}
-    ${allDay.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${allDay.map((x) => `<span style="font-size:12px;padding:4px 10px;border-radius:999px;background:var(--card);display:flex;align-items:center;gap:6px"><span class="dot" style="background:${color(x)}"></span>${esc(x.title)}</span>`).join("")}</div>` : ""}
-    <div class="tl">${html}</div>
-    <section class="card loose" style="margin-top:auto">${cat.pic}
-      <div class="head"><h2 class="lbl">Ohne Uhrzeit · ${openCount} offen</h2><span class="say">${cat.says}</span></div>
-      ${rows}${more}
-    </section>`;
+  if (!slots.length) html = `<p class="empty">Nichts geplant. Genieß den Tag.</p>`;
+  const chips = allDay.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${allDay.map((x) => `<span style="font-size:12px;padding:4px 10px;border-radius:999px;background:var(--card);display:flex;align-items:center;gap:6px"><span class="dot" style="background:${color(x)}"></span>${esc(x.title)}</span>`).join("")}</div>` : "";
+  return chips + `<div class="tl">${html}</div>`;
+}
+const top3 = () => S.tasks.filter((x) => x.top3_date === todayISO() && x.kind === "task").slice(0, 3);
+function dartsWindow() {
+  const wd = new Date(todayISO() + "T12:00:00Z").getUTCDay(), m = nowMin(), we = wd === 0 || wd === 6;
+  return we ? m >= 11 * 60 && m < 15 * 60 : m >= 17 * 60 && m < 21 * 60;
+}
+function goalsList() {
+  const t = todayISO(), h = CK.h || {}, water = Math.max(h.water_ml || 0, h.water_app_ml || 0), run = Math.max(h.treadmill_min || 0);
+  const g = top3().map((x) => ({ id: "t:" + x.id, title: x.title, sub: "Top 3", on: isDone(x, t) }));
+  if (g.length < 3) g.push({ id: "pick", title: "Top 3 auswählen", sub: "Sterne in Aufgaben", on: false, link: true });
+  g.push({ id: "water", title: "2 Liter Wasser", sub: water >= 2000 ? "geschafft" : "noch " + ((2000 - water) / 1000).toFixed(2).replace(".", ",") + " l", on: water >= 2000 });
+  g.push({ id: "run", title: "30 Min Laufband", sub: run + " von 30 Min", on: run >= 30 });
+  if (DAY.darts === true) g.push({ id: "darts", title: "Darts mit Pascal", sub: "heute Abend", on: false, darts: true });
+  return g;
+}
+function renderStart() {
+  const t = todayISO(), hr = +nowHM().slice(0, 2);
+  const greet = hr < 11 ? "Guten Morgen, Lena" : hr < 18 ? "Hallo Lena" : "Guten Abend, Lena";
+  const g = goalsList(), real = g.filter((x) => !x.link), done = real.filter((x) => x.on).length;
+  const office = DAY.place === "office";
+  const askDarts = DAY.darts == null && dartsWindow() && HH.user;
+  const next = S.tasks.filter((x) => occursOn(x, t) && x.due_time && !x.all_day && x.kind === "event" && x.status === "open" && toMin(x.due_time) > nowMin()).sort((a, b) => toMin(a.due_time) - toMin(b.due_time))[0];
+  const inMin = next ? toMin(next.due_time) - nowMin() : 0;
+  return `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">
+      <div style="display:flex;flex-direction:column;gap:2px"><p class="sub">${longDate(t)}</p><h1>${greet}</h1></div>
+      ${HH.user ? `<button class="chip" data-act="place" aria-label="Arbeitsort wechseln"><span class="dot" style="background:${office ? "var(--blue)" : "#A8D5BA"}"></span>${office ? "Büro" : "Homeoffice"}</button>` : ""}
+    </div>
+    <section class="hero">
+      <div id="kitty-slot"></div>
+      ${askDarts ? `<div class="btnrow"><button class="btnp" data-act="dartsyes">Ja, Darts heute mit Pascal</button><button class="btng" data-act="dartsno">Heute nicht</button></div>` : ""}
+      <div style="display:flex;align-items:center;gap:10px;padding:0 4px"><div class="bar"><i style="width:${real.length ? Math.round(done / real.length * 100) : 0}%"></i></div><b style="font-size:13px;white-space:nowrap">${done} von ${real.length}</b></div>
+    </section>
+    <div class="goals">${g.map((x) => `<button class="goal ${x.on ? "on" : ""}" data-goal="${esc(x.id)}"><span class="dotc">${x.on ? TICK : ""}</span><span style="min-width:0"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></button>`).join("")}</div>
+    ${next ? `<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:12px"><div class="cap" style="width:40px;height:40px;padding:0;align-items:center;background:${color(next)}">${ICON.event}</div><div style="display:flex;flex-direction:column"><span style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.08em">ALS NÄCHSTES · ${inMin < 60 ? "IN " + inMin + " MIN" : "UM " + next.due_time.slice(0, 5)}</span><span style="font-size:15px;font-weight:600">${esc(next.title)}</span></div></div>` : ""}
+    ${!HH.user ? hhSection() : ""}`;
 }
 
-
-// ---------- Cockpit (Daten aus Projekt "Weight") ----------
-const CK = { kcal: null, goal: null, kg: null, kgPrev: null, h: null, loaded: false };
-const GOALS = { water: 2000, sleep: 420, steps: 8000 };
+// ---------- Gesundheitsdaten (Projekt "Weight") ----------
+const CK = { kcal: null, goal: null, h: null, days: [], kcalDays: {}, weights: [], cycles: [], loaded: false };
+const DAY = { place: "home", darts: null };
 async function ckLoad() {
   if (!HH.user) return;
-  const d = todayISO(), me = HH.user.id;
-  const [l, p, w, h] = await Promise.all([
-    hb.from("log_entries").select("kcal").eq("user_id", me).eq("date", d),
+  const d = todayISO(), me = HH.user.id, since = todayISO(-35);
+  const [l, p, w, h, c, di] = await Promise.all([
+    hb.from("log_entries").select("date,kcal").eq("user_id", me).gte("date", since),
     hb.from("profiles").select("settings").eq("id", me).maybeSingle(),
-    hb.from("weight_entries").select("date,kg").eq("user_id", me).order("date", { ascending: false }).limit(8),
-    hb.from("health_daily").select("*").eq("user_id", me).in("date", [d, todayISO(-1)]),
+    hb.from("weight_entries").select("date,kg").eq("user_id", me).gte("date", todayISO(-30)).order("date"),
+    hb.from("health_daily").select("*").eq("user_id", me).gte("date", since),
+    hb.from("cycles").select("start_date").eq("user_id", me).order("start_date", { ascending: false }).limit(8),
+    hb.from("day_info").select("*").eq("user_id", me).eq("date", d).maybeSingle(),
   ]);
-  CK.kcal = (l.data || []).reduce((a, x) => a + (+x.kcal || 0), 0);
-  CK.goal = +(p.data?.settings?.kcal_goal) || null;
-  const ws = w.data || []; CK.kg = ws[0] || null; CK.kgPrev = ws[ws.length - 1] || null;
-  CK.h = (h.data || []).find((x) => x.date === d) || null;
-  CK.sleep = CK.h?.sleep_min ?? null;
-  CK.loaded = true; render();
+  CK.kcalDays = {}; (l.data || []).forEach((x) => { CK.kcalDays[x.date] = (CK.kcalDays[x.date] || 0) + (+x.kcal || 0); });
+  CK.kcal = CK.kcalDays[d] || 0;
+  CK.goal = +(p.data?.settings?.kcal_goal) || 1400;
+  CK.weights = w.data || [];
+  CK.days = h.data || [];
+  CK.h = CK.days.find((x) => x.date === d) || null;
+  CK.cycles = (c.data || []).map((x) => x.start_date);
+  Object.assign(DAY, { place: "home", darts: null }, di.data || {});
+  CK.loaded = true;
+  Kitty.setSleepy(cycleInfo().day && cycleInfo().day <= 3);
+  render();
 }
-async function addWater(ml) {
-  if (!HH.user) return;
-  const cur = CK.h?.water_app_ml || 0, v = Math.max(0, cur + ml);
-  CK.h = { ...(CK.h || {}), water_app_ml: v }; render();
-  await hb.from("health_daily").upsert({ user_id: HH.user.id, date: todayISO(), water_app_ml: v, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
+async function saveHealth(patch) {
+  CK.h = { ...(CK.h || {}), ...patch }; render();
+  await hb.from("health_daily").upsert({ user_id: HH.user.id, date: todayISO(), ...patch, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
 }
-function ring(frac, col) {
-  const r = 15, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
-  return `<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="${r}" fill="none" stroke="#35373C" stroke-width="4"/><circle cx="19" cy="19" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 19 19)"/></svg>`;
+async function saveDay(patch) {
+  Object.assign(DAY, patch); render();
+  await hb.from("day_info").upsert({ user_id: HH.user.id, date: todayISO(), place: DAY.place, darts: DAY.darts, mood: DAY.mood ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
 }
-function renderCockpit() {
-  if (!HH.user) return "";
-  if (!CK.loaded) return `<div class="ck" aria-busy="true">${"<div class='kt' style='height:86px'></div>".repeat(4)}</div>`;
-  const h = CK.h || {}, water = Math.max(h.water_ml || 0, h.water_app_ml || 0), steps = h.steps, sleep = CK.sleep;
-  const kc = Math.round(CK.kcal || 0), kcOver = CK.goal && kc > CK.goal;
-  const fmtSleep = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
-  const tile = (frac, col, val, lbl, extra = "") => `<div class="kt" ${extra}>${ring(frac, col)}<b>${val}</b><small>${lbl}</small></div>`;
-  const kg = CK.kg, diff = kg && CK.kgPrev && CK.kgPrev !== kg ? (kg.kg - CK.kgPrev.kg) : null;
-  return `<div class="ck">
-    ${tile(CK.goal ? kc / CK.goal : 0, kcOver ? "var(--red)" : P, kc, CK.goal ? `von ${CK.goal} kcal` : "kcal")}
-    <button class="kt tap" data-act="water" aria-label="Wasser: ${water} ml. Tippen für 250 ml mehr">${ring(water / GOALS.water, W)}<b>${(water / 1000).toFixed(water % 1000 ? 2 : 1).replace(".", ",")} l</b><small>+ Glas</small></button>
-    ${tile(sleep != null ? sleep / GOALS.sleep : 0, "#C3B1E1", sleep != null ? fmtSleep(sleep) : "–", "Schlaf")}
-    ${tile(steps != null ? steps / GOALS.steps : 0, "#A8D5BA", steps != null ? (steps >= 1000 ? (steps / 1000).toFixed(1).replace(".", ",") + "k" : steps) : "–", "Schritte")}
-  </div>
-  <div class="ckline"><span>Gewicht <b>${kg ? String(kg.kg).replace(".", ",") + " kg" : "–"}</b>${diff != null ? ` · ${diff > 0 ? "+" : ""}${diff.toFixed(1).replace(".", ",")} seit ${shortDate(CK.kgPrev.date)}` : ""}</span>${h.active_kcal != null ? `<span>Bewegung <b>${Math.round(h.active_kcal)} kcal</b></span>` : ""}</div>`;
+function cycleInfo() {
+  const c = CK.cycles; if (!c.length) return {};
+  const diffs = []; for (let i = 0; i < c.length - 1; i++) diffs.push(Math.round((Date.parse(c[i]) - Date.parse(c[i + 1])) / 86400000));
+  const ok = diffs.filter((x) => x >= 20 && x <= 40), len = ok.length ? Math.round(ok.reduce((a, b) => a + b, 0) / ok.length) : 28;
+  const day = Math.round((Date.parse(todayISO()) - Date.parse(c[0])) / 86400000) + 1;
+  const ov = len - 14;
+  const phase = day <= 5 ? "Periode" : day < ov - 1 ? "Follikelphase" : day <= ov + 1 ? "Eisprung" : "Lutealphase";
+  const TIPS = {
+    Periode: ["Weniger Energie, Krämpfe oder Kopfweh sind normal.", "Wärme, Ruhe, sanfte Bewegung und eisenreiches Essen."],
+    Follikelphase: ["Mehr Energie, bessere Laune, du bist eher gesellig und belastbarer.", "Intensiveres Training, neue Sachen anpacken, genug Eiweiß."],
+    Eisprung: ["Viel Energie und Selbstbewusstsein, manchmal leichtes Ziehen.", "Gute Zeit für Wichtiges und für Sport mit Power."],
+    Lutealphase: ["Mehr Hunger, weniger Geduld, manchmal Wassereinlagerungen.", "Ruhigeres Training, Magnesium, Pausen einplanen und viel trinken."],
+  };
+  return { day, len, phase, left: Math.max(0, len - day + 1), ov, tips: TIPS[phase] };
+}
+function streak(test) {
+  let n = 0, i = test(todayISO()) ? 0 : 1;
+  for (; i < 60; i++) { if (test(todayISO(-i))) n++; else break; }
+  return n;
+}
+function ringSVG(rings) {
+  return `<svg width="120" height="120" viewBox="0 0 140 140" aria-hidden="true" style="flex-shrink:0">${rings.map(([r, f, col, bg]) => { const c = 2 * Math.PI * r; return `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${bg}" stroke-width="13"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c * Math.min(1, f || 0)} ${c}" transform="rotate(-90 70 70)" style="transition:stroke-dasharray .6s"/>`; }).join("")}</svg>`;
+}
+function renderGesundheit() {
+  if (!HH.user) return `<h1>Gesundheit</h1>${hhSection()}`;
+  if (!CK.loaded) return `<h1>Gesundheit</h1><p class="empty">Lade…</p>`;
+  const h = CK.h || {}, water = Math.max(h.water_ml || 0, h.water_app_ml || 0), run = h.treadmill_min || 0, steps = h.steps;
+  const kc = Math.round(CK.kcal || 0), cy = cycleInfo();
+  const fmt = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  const sl = h.sleep_min, tot = sl ? (h.sleep_deep_min || 0) + (h.sleep_rem_min || 0) + (h.sleep_light_min || 0) + (h.sleep_awake_min || 0) : 0;
+  const ws = CK.weights, wl = ws[ws.length - 1], w7 = ws.find((x) => x.date >= todayISO(-7));
+  const pts = ws.length > 1 ? (() => { const v = ws.map((x) => x.kg), mn = Math.min(...v), mx = Math.max(...v) || 1; return v.map((k, i) => `${(i / (v.length - 1) * 140).toFixed(1)},${(4 + (mx - k) / ((mx - mn) || 1) * 20).toFixed(1)}`).join(" "); })() : "";
+  const wd = (d) => CK.days.find((x) => x.date === d) || {};
+  const sW = streak((d) => Math.max(wd(d).water_ml || 0, wd(d).water_app_ml || 0) >= 2000);
+  const sK = streak((d) => (CK.kcalDays[d] || 0) > 0 && CK.kcalDays[d] <= CK.goal);
+  const sR = streak((d) => (wd(d).treadmill_min || 0) >= 30);
+  const cyc = cy.day ? `<div class="hcard" style="background:#2E2428">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="hl" style="color:var(--pink)">ZYKLUS · TAG ${cy.day} VON CA. ${cy.len}</span><span style="font-size:11px;color:var(--muted)">Periode in ca. ${cy.left} Tagen</span></div>
+      <div style="position:relative;display:flex;gap:3px;height:10px">${[["Periode", 5], ["Follikelphase", Math.max(1, cy.ov - 6)], ["Eisprung", 3], ["Lutealphase", Math.max(1, cy.len - cy.ov - 1)]].map(([n, w], i) => `<span style="flex:${w};background:${n === cy.phase ? "var(--pink)" : i === 0 ? "#8A5A68" : "#4E4048"};border-radius:${i === 0 ? "5px 0 0 5px" : i === 3 ? "0 5px 5px 0" : "0"}"></span>`).join("")}<span style="position:absolute;top:-4px;left:${Math.min(99, (cy.day - .5) / cy.len * 100)}%;width:4px;height:18px;border-radius:2px;background:#F5F5F7"></span></div>
+      <b style="font-size:15px">${cy.phase}</b>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><span style="font-size:12px;color:#C9CBD1;line-height:1.45"><b style="display:block;color:var(--text)">Was sein kann</b>${cy.tips[0]}</span><span style="font-size:12px;color:#C9CBD1;line-height:1.45"><b style="display:block;color:var(--text)">Was dir guttun könnte</b>${cy.tips[1]}</span></div>
+    </div>` : "";
+  return `<h1>Gesundheit</h1>
+    <div class="hcard" style="gap:12px">
+      <div style="display:flex;align-items:center;gap:16px">${ringSVG([[62, kc / CK.goal, "#F4B6C6", "#3A2E33"], [46, water / 2000, "#9DB4D8", "#2B3138"], [30, ((steps || 0) / 8000 + run / 30) / 2, "#A8D5BA", "#2A332D"]])}
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div><span class="hl" style="color:#F4B6C6">ESSEN</span><b style="display:block;font-size:17px">${kc} kcal</b><span style="font-size:11px;color:var(--muted)">${kc <= CK.goal ? "noch " + (CK.goal - kc) + " frei" : (kc - CK.goal) + " drüber"}</span></div>
+          <div><span class="hl" style="color:#9DB4D8">WASSER</span><b style="display:block;font-size:17px">${(water / 1000).toFixed(water % 1000 ? 2 : 1).replace(".", ",")} l</b></div>
+          <div><span class="hl" style="color:#A8D5BA">BEWEGUNG</span><b style="display:block;font-size:17px">${steps != null ? steps.toLocaleString("de-DE") + " Schritte" : run + " Min Laufband"}</b></div>
+        </div></div>
+      <div class="btnrow"><button class="qbtn" style="background:#2A3340" data-act="water">+ Glas Wasser</button><button class="qbtn" style="background:#25302A" data-act="run">Laufband ${run}/30</button></div>
+    </div>
+    ${cyc}
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+      <div class="hcard"><span class="hl" style="color:#C3B1E1">SCHLAF</span><b style="font-size:21px">${sl ? fmt(sl) : "–"}</b>
+        ${tot ? `<div style="display:flex;height:10px;border-radius:5px;overflow:hidden">${[["sleep_deep_min", "#7B6AA8"], ["sleep_rem_min", "#C3B1E1"], ["sleep_light_min", "#5C5470"], ["sleep_awake_min", "#3A3C42"]].map(([k, c]) => `<span style="width:${(h[k] || 0) / tot * 100}%;background:${c}"></span>`).join("")}</div>` : `<div class="bar"><i style="width:${sl ? Math.min(100, sl / 420 * 100) : 0}%;background:#C3B1E1"></i></div>`}
+        <span style="font-size:11px;color:var(--muted)">${h.sleep_deep_min ? "Tief " + fmt(h.sleep_deep_min) + " · REM " + fmt(h.sleep_rem_min || 0) : sl ? "Ziel 7 Std" : "kommt mit dem neuen Handy"}</span></div>
+      <div class="hcard"><span class="hl" style="color:#F2C878">GEWICHT</span><b style="font-size:21px">${wl ? String(wl.kg).replace(".", ",") + " kg" : "–"}</b>
+        ${pts ? `<svg width="100%" height="28" viewBox="0 0 140 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" stroke="#F2C878" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}
+        <span style="font-size:11px;color:var(--muted)">${wl && w7 && w7 !== wl ? ((wl.kg - w7.kg) > 0 ? "+" : "") + (wl.kg - w7.kg).toFixed(1).replace(".", ",") + " kg diese Woche" : "letzte 30 Tage"}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${[["Tage Wasser", sW, "#9DB4D8"], ["Tage Kalorien", sK, "#F4B6C6"], ["Tage Laufband", sR, "#A8D5BA"]].map(([t, n, c]) => `<div class="card" style="padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="display:flex;align-items:center;gap:4px"><svg width="14" height="16" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5 0-5-1-8 1-12z" fill="${c}"/></svg><b style="font-size:20px">${n}</b></span><span style="font-size:11px;color:var(--muted)">${t}</span></div>`).join("")}</div>`;
+}
+
+
+// ---------- Wochenzähler ----------
+function weekStart() { const t = todayISO(), wd = (new Date(t + "T12:00:00Z").getUTCDay() + 6) % 7; return addDays(t, -wd); }
+function weekDone() {
+  const ws = weekStart(), day = (iso) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date(iso));
+  let n = S.tasks.filter((x) => !x.repeat && x.status === "done" && x.done_at && day(x.done_at) >= ws).length;
+  S.tasks.forEach((x) => { if (x.repeat) n += (x.done_dates || []).filter((d) => d >= ws).length; });
+  if (HH.user) n += HH.checks.filter((c) => (c.done_by || []).includes(HH.user.id) && day(c.checked_at) >= ws).length;
+  return n;
+}
+
+// ---------- Haushalt ----------
+const PANDA = `<svg class="panda" width="58" height="54" viewBox="0 0 58 54" role="img" aria-label="Mochi der Panda">
+            <ellipse cx="29" cy="44" rx="17" ry="10" fill="#F2F0F3"/>
+            <ellipse cx="17" cy="47" rx="6" ry="5" fill="#2A2B2F"/><ellipse cx="41" cy="47" rx="6" ry="5" fill="#2A2B2F"/>
+            <circle cx="15" cy="12" r="6" fill="#2A2B2F"/><circle cx="43" cy="12" r="6" fill="#2A2B2F"/>
+            <ellipse cx="29" cy="24" rx="17" ry="15" fill="#F7F5F8"/>
+            <g class="peyes"><ellipse cx="21.5" cy="24" rx="4.5" ry="5.5" transform="rotate(-20 21.5 24)" fill="#2A2B2F"/><ellipse cx="36.5" cy="24" rx="4.5" ry="5.5" transform="rotate(20 36.5 24)" fill="#2A2B2F"/><circle cx="22.5" cy="23.5" r="1.4" fill="#fff"/><circle cx="35.5" cy="23.5" r="1.4" fill="#fff"/></g>
+            <ellipse cx="29" cy="30" rx="2.2" ry="1.5" fill="#2A2B2F"/><path d="M26.5 32.5 q2.5 2 5 0" stroke="#2A2B2F" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <circle cx="16" cy="30" r="2.2" fill="#F4B6C6" opacity=".7"/><circle cx="42" cy="30" r="2.2" fill="#F4B6C6" opacity=".7"/>
+            <g class="leaf"><path d="M44 36 q8 -6 12 -2 q-4 6 -12 2z" fill="#A8D5BA"/><path d="M44 36 l9 -3" stroke="#6E9C80" stroke-width=".8"/></g>
+          </svg>`;
+function hhList(freq) {
+  if (!HH.user) return [];
+  const me = HH.user.id;
+  return HH.tasks.filter((t) => t.freq === freq && (t.default_who === me || t.default_who === "any")).map((t) => {
+    const c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
+    return { t, c, mine: c && (c.done_by || []).includes(me) };
+  });
+}
+function renderHaushalt() {
+  if (!HH.user) return `<h1>Haushalt</h1>${hhSection()}`;
+  const me = HH.user.id, ws = weekStart(), day = (iso) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date(iso));
+  let mine = 0, other = 0;
+  HH.checks.filter((c) => day(c.checked_at) >= ws).forEach((c) => { const p = +c.points || 0, by = c.done_by || []; if (by.includes(me)) mine += p / by.length; if (by.some((x) => x !== me)) other += p * by.filter((x) => x !== me).length / by.length; });
+  mine = Math.round(mine); other = Math.round(other);
+  const sum = mine + other, goal = 120, max = Math.max(60, mine, other);
+  const say = sum >= goal ? "Wochenziel geschafft, ich bin so satt!" : sum >= goal * .75 ? "Fast geschafft, noch " + (goal - sum) + " Punkte!" : "Ich hab Hunger auf Bambus. Noch " + (goal - sum) + " Punkte.";
+  const office = DAY.place === "office", today = hhToday().filter((x) => x.hh.freq !== "daily");
+  const row = ({ t, c, mine: m }) => { const d = !!c; return `<button class="trow" data-hh="${esc(t.id)}" style="width:100%;border:0;border-top:1px solid #2F3136;background:none;color:inherit;font:inherit;text-align:left;padding:0 8px 0 0;cursor:pointer" ${d && !m ? "disabled" : ""}><span class="check ${d ? "done" : ""}" style="${d && !m ? "opacity:.5" : ""}"><span style="${d && !m ? "background:var(--blue);border-color:var(--blue)" : ""}">${d ? TICK : ""}</span></span><span class="tt ${d ? "strike" : ""}" style="font-size:14px">${esc(t.title)}<small style="display:block;font-size:11px;color:${d ? (m ? "var(--pink)" : "var(--blue)") : "var(--dim)"};text-decoration:none">${d ? (m ? "du" : "Pascal") : "offen"}</small></span><span style="font-size:12px;font-weight:700;color:#F2C878">+${t.points}</span></button>`; };
+  const sec = (key, name, col, list) => { const done = list.filter((x) => x.c).length, open = S.hhOpen === key; return `<div class="hsec"><button data-hhsec="${key}" aria-expanded="${open}"><span class="dot" style="background:${col}"></span><span style="flex:1;text-align:left;font-size:15px;font-weight:700">${name}</span><span style="font-size:12px;color:var(--muted)">${done} von ${list.length}</span>${CHEV.replace("<svg", `<svg style="transform:${open ? "rotate(90deg)" : "none"}"`)}</button>${open ? `<div style="padding:0 6px 6px 14px">${list.map(row).join("")}</div>` : ""}</div>`; };
+  return `<div style="display:flex;align-items:flex-end;justify-content:space-between"><h1>Haushalt</h1></div>
+    <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px"><div style="width:58px;height:54px;flex-shrink:0">${PANDA}</div><div style="flex:1"><span class="hl">DIESE WOCHE</span><b style="display:block;font-size:14px">${say}</b></div></div>
+      ${[["Lena", mine, "var(--pink)"], ["Pascal", other, "var(--blue)"]].map(([n, p, c]) => `<div style="display:flex;align-items:center;gap:10px"><span style="width:50px;font-size:13px;font-weight:700">${n}</span><div class="bar" style="height:14px"><i style="width:${Math.min(100, p / max * 100)}%;background:${c}"></i></div><b style="width:30px;text-align:right">${p}</b></div>`).join("")}
+      <span style="font-size:12px;color:var(--muted)">${mine > other ? "Du liegst vorne" : mine === other ? "Gleichstand" : "Pascal liegt vorne"} · zusammen <b style="color:var(--text)">${sum}</b> von ${goal}</span>
+    </div>
+    ${office ? `<p class="empty" style="font-size:13px">Bürotag heute. Haushalt hat Pause.</p>` : today.length ? `<div class="hsec"><div style="padding:12px 14px 4px;font-size:15px;font-weight:700">Heute für dich</div><div style="padding:0 6px 6px 14px">${today.map((x) => row({ t: x.hh, c: x.check, mine: true })).join("")}</div></div>` : ""}
+    ${sec("d", "Täglich", "#C9CBD1", hhList("daily"))}
+    ${sec("w", "Wochenaufgaben", "var(--blue)", hhList("weekly"))}
+    ${sec("m", "Monatsaufgaben", "#C3B1E1", hhList("monthly"))}`;
 }
 
 // ---------- Aufgaben ----------
@@ -396,11 +548,17 @@ function renderAufgaben() {
     ["Irgendwann", open.filter((x) => !x.due_date)],
     ["Wiederkehrend", tasks.filter((x) => x.repeat && x.status === "open")],
   ].filter((g) => g[1].length);
-  const row = (x) => { const d = isDone(x, t), od = !d && !x.repeat && x.due_date < t;
-    return `<div class="trow"><button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button><span class="tt ${d ? "strike" : ""}" data-edit="${x.id}">${esc(x.title)}${repMark(x)}</span>${od ? `<span class="note">seit ${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span></div>`; };
+  const row = (x) => { const d = isDone(x, t), od = !d && !x.repeat && x.due_date < t, star = x.top3_date === t;
+    return `<div class="trow"><button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button><span class="tt ${d ? "strike" : ""}" data-edit="${x.id}">${esc(x.title)}${repMark(x)}</span>${od ? `<span class="note" style="color:var(--red)">seit ${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span><button class="check" data-star="${x.id}" aria-label="${star ? "Aus Top 3 nehmen" : "Als Top 3 markieren"}" aria-pressed="${star}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="${star ? "#F2C878" : "none"}" stroke="${star ? "#F2C878" : "#6E727A"}" stroke-width="1.6" stroke-linejoin="round"/></svg></button></div>`; };
   const grow = (x) => `<div class="grow">${x.repeat ? `<span style="width:30px;color:var(--dim);text-align:center">↻</span>` : `<button class="check" data-toggle="${x.id}" aria-label="Erledigt"><span></span></button>`}<span class="tt" data-edit="${x.id}">${esc(x.title)}</span>${x.repeat ? `<span class="note">${REP[x.repeat]}</span>` : x.due_date ? `<span class="note">${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span></div>`;
   const mic = ("webkitSpeechRecognition" in window || "SpeechRecognition" in window);
+  const wk = weekDone(), P = [[14,58],[40,52],[66,62],[84,68],[100,50],[128,44],[140,30],[156,24],[176,42],[198,38],[218,34],[238,28],[254,18],[268,12],[282,32],[300,28],[318,24],[334,20],[110,62],[200,24]];
+  const branch = `<div class="card" style="padding:12px 14px 10px;display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="hl" style="color:var(--pink)">DEIN KIRSCHZWEIG</span><span style="font-size:13px;color:#C9CBD1"><b style="color:var(--text);font-size:16px">${wk}</b> / 20 diese Woche</span></div>
+      <svg width="100%" height="64" viewBox="0 0 350 74" role="img" aria-label="Kirschzweig mit ${Math.min(20, wk)} Blüten"><path d="M0 60 C60 52 110 58 170 44 C220 33 270 36 350 18" stroke="#5A464C" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M120 54 C125 40 135 30 150 24 M230 38 C238 26 250 18 266 14 M60 56 C62 66 70 70 80 72" stroke="#5A464C" stroke-width="3" fill="none" stroke-linecap="round"/>${P.map(([x, y], i) => i < wk ? `<g transform="translate(${x} ${y})"><circle r="7" fill="#F3A9BE"/><circle r="2.2" fill="#C2456A"/></g>` : `<circle cx="${x}" cy="${y}" r="3" fill="#6B4C56"/>`).join("")}</svg>
+      <span style="font-size:13px;color:#C9CBD1">${wk >= 20 ? "Voll erblüht! Was für eine Woche." : "Jede erledigte Aufgabe lässt eine Blüte aufgehen."}</span></div>`;
   return `<h1>Aufgaben</h1>
+    ${branch}
     <form class="inbox" id="inbox">
       <label for="dump" class="sr">Neue Aufgaben</label>
       <textarea id="dump" rows="1" placeholder="Was liegt dir im Kopf?">${esc(S.draft)}</textarea>
@@ -409,11 +567,10 @@ function renderAufgaben() {
     </form>
     ${S.toast ? `<div class="toast">${esc(S.toast)}</div>` : ""}
     <div style="display:flex;flex-direction:column;gap:10px">
-      <div class="secthead"><h2>Heute</h2><div class="filters">${["Alle", "Arbeit", "Privat"].map((f) => `<button data-filter="${f}" class="${S.filter === f ? "on" : ""}">${f}</button>`).join("")}</div></div>
+      <div class="secthead"><h2>Heute <span style="font-size:11px;color:var(--muted);font-weight:600">Stern = Top 3</span></h2><div class="filters">${["Alle", "Arbeit", "Privat"].map((f) => `<button data-filter="${f}" class="${S.filter === f ? "on" : ""}">${f}</button>`).join("")}</div></div>
       <div>${today.map(row).join("") || `<p class="empty" style="padding:10px 0">Für heute ist nichts offen.</p>`}</div>
       <p class="donetxt">${nDone === 1 ? "1 Sache" : nDone + " Sachen"} heute schon erledigt</p>
     </div>
-    ${hhSection()}
     <div class="groups">${groups.map(([n, items]) => `<div class="grp ${S.open[n] ? "open" : ""}"><button data-group="${n}" aria-expanded="${!!S.open[n]}">${n}${CHEV}</button>${S.open[n] ? `<div style="padding-bottom:8px">${items.map(grow).join("")}</div>` : ""}</div>`).join("")}</div>
     <button class="logout" data-act="logout">Abmelden</button>`;
 }
@@ -452,9 +609,9 @@ function renderKalender() {
   }
   let list = "";
   if (S.selDay) {
-    const ev = events.filter((x) => occursOn(x, S.selDay)).sort((a, b) => (toMin(a.due_time) ?? -1) - (toMin(b.due_time) ?? -1));
-    list = `<section style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="lbl">${S.selDay === t ? "Heute · " : ""}${longDate(S.selDay)}</h2><button class="addbtn" data-act="new">+ Termin</button></div>
-      <div style="border-top:1px solid #2C2E33">${ev.map((x) => `<div class="erow" data-edit="${x.id}"><span class="t" style="color:${x.due_time ? "var(--text)" : "#7F838B"}">${x.due_time ? x.due_time.slice(0, 5) : "ganzt."}</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="tt">${esc(x.title)}${repMark(x)}</span><span class="m"><span class="dot" style="background:${color(x)}"></span>${x.area === "arbeit" ? "Arbeit" : "Privat"}${x.due_time && x.duration_min ? ` · bis ${hm(toMin(x.due_time) + x.duration_min)}` : ""}</span></div></div>`).join("") || `<p class="empty" style="padding:14px 0">Nichts geplant. Genieß den Tag.</p>`}</div></section>`;
+    const wd = new Date(S.selDay + "T12:00:00Z").getUTCDay();
+    const place = wd === 0 || wd === 6 ? "Wochenende" : S.selDay === t && DAY.place === "office" ? "Büro" : S.selDay === t ? "Homeoffice" : "";
+    list = `<section style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="lbl">${S.selDay === t ? "Heute · " : ""}${longDate(S.selDay)}</h2><span style="display:flex;gap:12px;align-items:center"><span style="font-size:12px;color:var(--muted)">${place}</span><button class="addbtn" data-act="new">+ Termin</button></span></div>${timelineHTML(S.selDay)}</section>`;
   }
   return `<h1>Kalender</h1>
     <div class="monthbar"><h2>${MON[m]}${y !== +t.slice(0, 4) ? " " + y : ""}</h2><div style="display:flex;gap:4px">
@@ -480,7 +637,8 @@ function render() {
   nav.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === S.tab));
   const ta = document.getElementById("dump"); if (ta) S.draft = ta.value;
   const scroll = main.scrollTop;
-  main.innerHTML = S.tab === "heute" ? renderHeute() : S.tab === "aufgaben" ? renderAufgaben() : renderKalender();
+  main.innerHTML = ({ start: renderStart, aufgaben: renderAufgaben, gesundheit: renderGesundheit, haushalt: renderHaushalt, kalender: renderKalender })[S.tab]();
+  const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, 420);
   main.scrollTop = scroll;
   S.anim = "";
   renderSheet();
@@ -505,6 +663,9 @@ document.addEventListener("click", (e) => {
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.toast = ""; document.getElementById("main").scrollTop = 0; render(); return; }
   if (b.dataset.toggle) { toggle(b.dataset.toggle); return; }
   if (b.dataset.hh) { hhToggle(b.dataset.hh); return; }
+  if (b.dataset.hhsec) { S.hhOpen = S.hhOpen === b.dataset.hhsec ? null : b.dataset.hhsec; render(); return; }
+  if (b.dataset.star) { toggleStar(b.dataset.star); return; }
+  if (b.dataset.goal) { goalTap(b.dataset.goal); return; }
   if (b.dataset.filter) { S.filter = b.dataset.filter; render(); return; }
   if (b.dataset.group) { S.open[b.dataset.group] = !S.open[b.dataset.group]; render(); return; }
   if (b.dataset.day) { S.selDay = S.selDay === b.dataset.day ? null : b.dataset.day; render(); return; }
@@ -514,7 +675,11 @@ document.addEventListener("click", (e) => {
   if (a === "logout") { sb.auth.signOut(); }
   if (a === "mic") startMic();
   if (a === "new") openNew();
-  if (a === "water") addWater(250);
+  if (a === "water") { saveHealth({ water_app_ml: (CK.h?.water_app_ml || 0) + 250 }); Kitty.say("water"); }
+  if (a === "run") { const r = (CK.h?.treadmill_min || 0) >= 30 ? 0 : (CK.h?.treadmill_min || 0) + 10; saveHealth({ treadmill_min: r }); if (r) Kitty.say("run"); }
+  if (a === "place") saveDay({ place: DAY.place === "office" ? "home" : "office" });
+  if (a === "dartsyes") { saveDay({ darts: true }); addDarts(); Kitty.say("dartsYes"); }
+  if (a === "dartsno") saveDay({ darts: false });
   if (a === "hhshow") { HH.show = true; render(); }
 });
 document.addEventListener("submit", async (e) => {
@@ -554,6 +719,27 @@ function startMic() {
   S.rec = rec; rec.start(); render();
 }
 
+
+async function toggleStar(id) {
+  const t = S.tasks.find((x) => x.id === id); if (!t) return;
+  const on = t.top3_date === todayISO();
+  if (!on && top3().length >= 3) { S.toast = "Du hast schon 3 Sterne für heute. Nimm erst einen raus."; render(); return; }
+  t.top3_date = on ? null : todayISO(); render();
+  await sb.from("planner_tasks").update({ top3_date: t.top3_date }).eq("id", id);
+}
+function goalTap(id) {
+  if (id === "pick") { S.tab = "aufgaben"; render(); return; }
+  if (id === "water") { saveHealth({ water_app_ml: (CK.h?.water_app_ml || 0) + 250 }); Kitty.say("water"); return; }
+  if (id === "run") { const r = (CK.h?.treadmill_min || 0) >= 30 ? 0 : (CK.h?.treadmill_min || 0) + 10; saveHealth({ treadmill_min: r }); if (r) Kitty.say("run"); return; }
+  if (id === "darts") { window.open("https://lilalena21.github.io/Darts/", "_blank", "noopener"); return; }
+  if (id.startsWith("t:")) toggle(id.slice(2));
+}
+async function addDarts() {
+  const t = todayISO(), wd = new Date(t + "T12:00:00Z").getUTCDay(), we = wd === 0 || wd === 6;
+  if (S.tasks.some((x) => occursOn(x, t) && /darts/i.test(x.title))) return;
+  await sb.from("planner_tasks").insert({ user_id: S.user.id, title: "Darts mit Pascal", kind: "event", area: "privat", due_date: t, due_time: we ? "16:00" : "19:00", duration_min: 60, source: "app" });
+  await callSync({ action: "sync" }); load();
+}
 
 // ---------- Bearbeiten ----------
 const DUR = [15, 30, 45, 60, 90, 120, 180, 240];
@@ -671,7 +857,7 @@ async function hhLoad() {
   const since = new Date(); since.setDate(since.getDate() - 40);
   const [t, c] = await Promise.all([
     hb.from("hh_tasks").select("id,title,section,freq,points,default_who,day,week,active").eq("household_id", HH.hid).eq("active", true),
-    hb.from("hh_checks").select("id,task_id,period,done_by,checked_at").eq("household_id", HH.hid).gte("checked_at", since.toISOString()),
+    hb.from("hh_checks").select("id,task_id,period,done_by,checked_at,points").eq("household_id", HH.hid).gte("checked_at", since.toISOString()),
   ]);
   HH.tasks = t.data || []; HH.checks = c.data || [];
   if (!HH.chan) HH.chan = hb.channel("hh").on("postgres_changes", { event: "*", schema: "public", table: "hh_checks", filter: `household_id=eq.${HH.hid}` }, () => hhLoad()).subscribe();
@@ -704,7 +890,7 @@ async function hhToggle(taskId) {
   } else {
     const row = { household_id: HH.hid, task_id: t.id, period: hPeriod(t), done_by: [HH.user.id], points: Number(t.points) };
     HH.checks.push({ ...row, id: "tmp", checked_at: new Date().toISOString() });
-    react("happy"); checkAllDone(); render();
+    Kitty.say("task"); render();
     const { error } = await hb.from("hh_checks").insert(row);
     if (error && !/duplicate|unique/i.test(error.message)) { S.toast = "Haushalt: Stempeln hat nicht geklappt."; }
   }
@@ -724,7 +910,7 @@ async function hhLogin(email, pw) {
     if (S.user && !was) { load().then(morningStretch); hhLoad(); sb.channel("tasks").on("postgres_changes", { event: "*", schema: "public", table: "planner_tasks" }, () => load()).subscribe(); }
     render();
   });
-  setInterval(() => { if (S.user && S.tab === "heute") render(); }, 60000);
+  setInterval(() => { if (S.user && (S.tab === "start" || S.tab === "kalender")) render(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.user) { load(); hhLoad(); morningStretch(); } });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
