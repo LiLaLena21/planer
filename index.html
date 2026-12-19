@@ -199,6 +199,12 @@ nav button{min-width:56px!important;font-size:11px!important}
 h1{background:linear-gradient(90deg,#F5F5F7 40%,#F4B6C6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .chip{border-color:#5A3A46!important;background:#3A2A31!important}
 .card{border:1px solid #3D3238}
+
+#app.wide{max-width:none}
+#app.wide main{padding:18px 20px 12px}
+.dash{flex:1;min-height:0;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));gap:12px;height:100%}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:hidden}
+.tile .tl{gap:6px}
 </style>
 </head>
 <body>
@@ -643,6 +649,46 @@ function renderLogin(err = "") {
 }
 
 // ---------- Rendern ----------
+
+// ---------- Laptop-Dashboard (ab 1100 px Breite, statt Startseite) ----------
+const WIDE = () => window.innerWidth >= 1100;
+function renderDashboard() {
+  const t = todayISO(), h = CK.h || {}, water = Math.max(h.water_ml || 0, h.water_app_ml || 0), run = h.treadmill_min || 0;
+  const kc = Math.round(CK.kcal || 0), goal = CK.goal || 1400, cy = HH.user ? cycleInfo() : {};
+  const fmt = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  const tile = (area, label, col, body, bg = "") => `<section class="tile" style="grid-area:${area};${bg ? "background:" + bg : ""}"><span class="hl" style="color:${col}">${label}</span>${body}</section>`;
+  const bar = (p, c) => `<div class="bar" style="height:10px"><i style="width:${Math.min(100, Math.round(p * 100))}%;background:${c}"></i></div>`;
+  const g = goalsList();
+  const tasks = S.tasks.filter((x) => x.kind === "task" && (x.repeat ? x.status === "open" && occursOn(x, t) : x.due_date && x.due_date <= t && (x.status === "open" || doneToday(x))))
+    .sort((a, b) => isDone(a, t) - isDone(b, t) || (b.top3_date === t) - (a.top3_date === t));
+  const trow = (x) => { const d = isDone(x, t); return `<div class="trow"><button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button><span class="tt ${d ? "strike" : ""}">${x.top3_date === t ? "★ " : ""}${esc(x.title)}</span></div>`; };
+  const wk = weekDone();
+  const hhT = HH.user ? hhToday() : [], hhDone = hhT.filter((x) => x.status === "done").length;
+  const ws = CK.weights || [], wl = ws[ws.length - 1], w7 = ws.find((x) => x.date >= todayISO(-7));
+  const wd = (d) => (CK.days || []).find((x) => x.date === d) || {};
+  const sW = HH.user ? streak((d) => Math.max(wd(d).water_ml || 0, wd(d).water_app_ml || 0) >= 2000) : 0;
+  const sK = HH.user ? streak((d) => ((CK.kcalDays || {})[d] || 0) > 0 && CK.kcalDays[d] <= goal) : 0;
+  const sR = HH.user ? streak((d) => (wd(d).treadmill_min || 0) >= 30) : 0;
+  const greet = nowMin() < 11 * 60 ? "Guten Morgen" : nowMin() < 18 * 60 ? "Hallo" : "Guten Abend";
+  const office = DAY.place === "office";
+  return `<div class="dash">
+    ${tile("1/1/6/9", `${greet} Lena · ${longDate(t)}`, "var(--pink)", `<div id="kitty-slot" style="flex:1;min-height:0"></div>`, "linear-gradient(160deg,#4A3039,#2B2428 70%)")}
+    ${tile("6/1/13/9", "AUFGABEN HEUTE", "var(--pink)", `<div style="display:flex;flex-direction:column;gap:6px">${g.filter((x) => x.id === "water" || x.id === "run").map((x) => `<div style="display:flex;justify-content:space-between;font-size:13px"><span>${x.title}</span><b style="color:${x.on ? "var(--pink)" : "var(--muted)"}">${x.sub}</b></div>`).join("")}</div><div style="overflow:auto;min-height:0;flex:1">${tasks.map(trow).join("") || `<p class="empty">Für heute ist nichts offen.</p>`}</div>`)}
+    ${tile("1/9/8/16", "KALENDER HEUTE", "var(--blue)", `<div style="overflow:auto;min-height:0;flex:1">${timelineHTML(t)}</div>`)}
+    ${tile("8/9/10/13", "KIRSCHZWEIG", "var(--pink)", `<b style="font-size:22px">${wk} <span style="font-size:13px;color:var(--muted);font-weight:600">/ 20 Blüten</span></b><div style="display:flex;flex-wrap:wrap;gap:4px">${Array.from({ length: 20 }, (_, i) => `<span style="width:10px;height:10px;border-radius:5px;background:${i < wk ? "#F4B6C6" : "#3D3036"}"></span>`).join("")}</div>`)}
+    ${tile("8/13/10/16", "DARTS", "var(--blue)", DAY.darts === true ? `<b style="font-size:15px">Heute mit Pascal</b><a href="https://lilalena21.github.io/Darts/" target="_blank" rel="noopener" class="dartslink">Darts-App öffnen</a>` : DAY.darts === false ? `<span style="font-size:13px;color:var(--muted)">Heute nicht</span>` : `<div class="btnrow"><button class="btnp" data-act="dartsyes" style="font-size:13px">Ja, heute</button><button class="btng" data-act="dartsno" style="font-size:13px">Nein</button></div>`)}
+    ${tile("10/9/13/16", "HAUSHALT", "#C3B1E1", `<div style="display:flex;gap:12px;align-items:center;min-height:0"><div style="width:58px;height:54px;flex-shrink:0">${PANDA}</div><div style="display:flex;flex-direction:column;gap:4px;min-width:0">${!HH.user ? `<span style="font-size:13px;color:var(--muted)">Haushaltsplan verbinden unter Haushalt</span>` : office ? `<span style="font-size:13px">Bürotag. Haushalt hat Pause.</span>` : hhT.length ? hhT.slice(0, 4).map((x) => `<button class="trow" data-hh="${esc(x.hh.id)}" style="border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;min-height:30px;cursor:pointer"><span class="check ${x.status === "done" ? "done" : ""}"><span>${x.status === "done" ? TICK : ""}</span></span><span class="tt ${x.status === "done" ? "strike" : ""}" style="font-size:13px">${esc(x.title)}</span></button>`).join("") : `<span style="font-size:13px">Heute nichts für dich.</span>`}</div></div>${hhT.length ? `<span style="font-size:12px;color:var(--muted)">${hhDone} von ${hhT.length} erledigt</span>` : ""}`)}
+    ${tile("1/16/5/20", "WASSER", "var(--blue)", `<b style="font-size:24px">${(water / 1000).toFixed(2).replace(".", ",")} l</b>${bar(water / 2000, "var(--blue)")}<button class="qbtn" style="background:#2A3340" data-act="water">+ Glas</button>`)}
+    ${tile("5/16/9/20", "ESSEN", "var(--pink)", `<b style="font-size:24px">${kc} <span style="font-size:13px;color:var(--muted);font-weight:600">von ${goal} kcal</span></b>${bar(kc / goal, kc > goal ? "var(--red)" : "var(--pink)")}<span style="font-size:12px;color:var(--muted)">${kc <= goal ? "noch " + (goal - kc) + " frei" : kc - goal + " drüber"}</span>`)}
+    ${tile("9/16/13/20", cy.day ? `ZYKLUS · TAG ${cy.day}` : "ZYKLUS", "var(--pink)", cy.day ? `<b style="font-size:16px">${cy.phase}</b><span style="font-size:12px;color:#C9CBD1;line-height:1.45">${cy.tips[1] || cy.tips[0]}</span><span style="font-size:12px;color:var(--muted)">Periode in ca. ${cy.left} Tagen</span>` : `<span style="font-size:13px;color:var(--muted)">Noch keine Daten</span>`, "#2E2428")}
+    ${tile("1/20/4/25", "SCHLAF", "#C3B1E1", `<b style="font-size:22px">${h.sleep_min ? fmt(h.sleep_min) : "–"}</b><span style="font-size:12px;color:var(--muted)">${h.sleep_deep_min ? "Tief " + fmt(h.sleep_deep_min) : "Screenshot an Kitty schicken"}</span>`)}
+    ${tile("4/20/7/25", "TRAINING", "#A8D5BA", `<b style="font-size:22px">${run} <span style="font-size:13px;color:var(--muted);font-weight:600">/ 30 Min</span></b>${bar(run / 30, "#A8D5BA")}<button class="qbtn" style="background:#25302A" data-act="run">+ Laufband</button>`)}
+    ${tile("7/20/10/25", "GEWICHT", "#F2C878", `<b style="font-size:22px">${wl ? String(wl.kg).replace(".", ",") + " kg" : "–"}</b><span style="font-size:12px;color:var(--muted)">${wl && w7 && w7 !== wl ? ((wl.kg - w7.kg) > 0 ? "+" : "") + (wl.kg - w7.kg).toFixed(1).replace(".", ",") + " kg diese Woche" : "letzte 30 Tage"}</span>`)}
+    ${tile("10/20/13/25", "SERIEN", "var(--pink)", `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center">${[["Wasser", sW, "#9DB4D8"], ["Kalorien", sK, "#F4B6C6"], ["Laufband", sR, "#A8D5BA"]].map(([n, v, c]) => `<div><b style="font-size:22px;color:${c}">${v}</b><span style="display:block;font-size:11px;color:var(--muted)">${n}</span></div>`).join("")}</div>`)}
+  </div>`;
+}
+let wasWide = null;
+window.addEventListener("resize", () => { const w = WIDE(); if (w !== wasWide) { wasWide = w; if (S.user) render(); } });
 function render() {
   const main = document.getElementById("main");
   const nav = document.getElementById("nav");
@@ -651,8 +697,10 @@ function render() {
   nav.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === S.tab));
   const ta = document.getElementById("dump"); if (ta) S.draft = ta.value;
   const scroll = main.scrollTop;
-  main.innerHTML = ({ start: renderStart, aufgaben: renderAufgaben, gesundheit: renderGesundheit, haushalt: renderHaushalt, kalender: renderKalender })[S.tab]();
-  const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, 420);
+  const dash = S.tab === "start" && WIDE();
+  document.getElementById("app").classList.toggle("wide", dash);
+  main.innerHTML = dash ? renderDashboard() : ({ start: renderStart, aufgaben: renderAufgaben, gesundheit: renderGesundheit, haushalt: renderHaushalt, kalender: renderKalender })[S.tab]();
+  const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, dash ? 540 : 420);
   main.scrollTop = scroll;
   S.anim = "";
   renderSheet();
