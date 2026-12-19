@@ -70,6 +70,15 @@ nav button.on{color:var(--pink)}
 .a-stretch{animation:catStretch 1.4s ease-in-out}.a-hop{animation:catHop .9s ease-out}.a-wiggle{animation:catWiggle 1s ease-in-out}.a-settle{animation:catSettle .8s ease-out}
 .float{animation:catFloat 1.1s ease-out forwards}.float2{animation:catFloat 1.1s .15s ease-out forwards;opacity:0}
 .catbox{display:inline-block;line-height:0;transform-origin:50% 100%}
+/* Cockpit */
+.ck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kt{background:var(--card);border-radius:14px;border:0;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text);font-family:inherit;cursor:default;min-height:44px}
+.kt.tap{cursor:pointer}
+.kt svg{display:block}
+.kt b{font-size:13px;font-weight:700;line-height:1.1}
+.kt small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ckline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 2px}
+.ckline b{color:var(--text);font-weight:600}
 /* Aufgaben */
 .inbox{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:4px 4px 4px 16px}
 .inbox textarea{flex:1;background:transparent;border:0;color:var(--text);font:inherit;font-size:15px;outline:none;min-width:0;resize:none;height:24px;max-height:120px;padding:10px 0;line-height:1.35}
@@ -315,12 +324,60 @@ function renderHeute() {
   const more = loose.length > 3 ? `<button class="more" data-act="more" aria-expanded="${S.more}">${S.more ? "Weniger anzeigen" : `+${loose.length - 3} weitere`}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:${S.more ? "rotate(180deg)" : "none"}"><path d="M6 9l6 6 6-6"/></svg></button>` : "";
 
   return `<div style="display:flex;flex-direction:column;gap:4px"><p class="sub">${longDate(t)}</p><h1>Heute</h1></div>
+    ${renderCockpit()}
     ${allDay.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${allDay.map((x) => `<span style="font-size:12px;padding:4px 10px;border-radius:999px;background:var(--card);display:flex;align-items:center;gap:6px"><span class="dot" style="background:${color(x)}"></span>${esc(x.title)}</span>`).join("")}</div>` : ""}
     <div class="tl">${html}</div>
     <section class="card loose" style="margin-top:auto">${cat.pic}
       <div class="head"><h2 class="lbl">Ohne Uhrzeit · ${openCount} offen</h2><span class="say">${cat.says}</span></div>
       ${rows}${more}
     </section>`;
+}
+
+
+// ---------- Cockpit (Daten aus Projekt "Weight") ----------
+const CK = { kcal: null, goal: null, kg: null, kgPrev: null, h: null, loaded: false };
+const GOALS = { water: 2000, sleep: 420, steps: 8000 };
+async function ckLoad() {
+  if (!HH.user) return;
+  const d = todayISO(), me = HH.user.id;
+  const [l, p, w, h] = await Promise.all([
+    hb.from("log_entries").select("kcal").eq("user_id", me).eq("date", d),
+    hb.from("profiles").select("settings").eq("id", me).maybeSingle(),
+    hb.from("weight_entries").select("date,kg").eq("user_id", me).order("date", { ascending: false }).limit(8),
+    hb.from("health_daily").select("*").eq("user_id", me).in("date", [d, todayISO(-1)]),
+  ]);
+  CK.kcal = (l.data || []).reduce((a, x) => a + (+x.kcal || 0), 0);
+  CK.goal = +(p.data?.settings?.kcal_goal) || null;
+  const ws = w.data || []; CK.kg = ws[0] || null; CK.kgPrev = ws[ws.length - 1] || null;
+  CK.h = (h.data || []).find((x) => x.date === d) || null;
+  CK.sleep = CK.h?.sleep_min ?? null;
+  CK.loaded = true; render();
+}
+async function addWater(ml) {
+  if (!HH.user) return;
+  const cur = CK.h?.water_ml || 0, v = Math.max(0, cur + ml);
+  CK.h = { ...(CK.h || {}), water_ml: v }; render();
+  await hb.from("health_daily").upsert({ user_id: HH.user.id, date: todayISO(), water_ml: v, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
+}
+function ring(frac, col) {
+  const r = 15, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
+  return `<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="${r}" fill="none" stroke="#35373C" stroke-width="4"/><circle cx="19" cy="19" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 19 19)"/></svg>`;
+}
+function renderCockpit() {
+  if (!HH.user) return "";
+  if (!CK.loaded) return `<div class="ck" aria-busy="true">${"<div class='kt' style='height:86px'></div>".repeat(4)}</div>`;
+  const h = CK.h || {}, water = h.water_ml || 0, steps = h.steps, sleep = CK.sleep;
+  const kc = Math.round(CK.kcal || 0), kcOver = CK.goal && kc > CK.goal;
+  const fmtSleep = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  const tile = (frac, col, val, lbl, extra = "") => `<div class="kt" ${extra}>${ring(frac, col)}<b>${val}</b><small>${lbl}</small></div>`;
+  const kg = CK.kg, diff = kg && CK.kgPrev && CK.kgPrev !== kg ? (kg.kg - CK.kgPrev.kg) : null;
+  return `<div class="ck">
+    ${tile(CK.goal ? kc / CK.goal : 0, kcOver ? "var(--red)" : P, kc, CK.goal ? `von ${CK.goal} kcal` : "kcal")}
+    <button class="kt tap" data-act="water" aria-label="Wasser: ${water} ml. Tippen für 250 ml mehr">${ring(water / GOALS.water, W)}<b>${(water / 1000).toFixed(water % 1000 ? 2 : 1).replace(".", ",")} l</b><small>+ Glas</small></button>
+    ${tile(sleep != null ? sleep / GOALS.sleep : 0, "#C3B1E1", sleep != null ? fmtSleep(sleep) : "–", "Schlaf")}
+    ${tile(steps != null ? steps / GOALS.steps : 0, "#A8D5BA", steps != null ? (steps >= 1000 ? (steps / 1000).toFixed(1).replace(".", ",") + "k" : steps) : "–", "Schritte")}
+  </div>
+  <div class="ckline"><span>Gewicht <b>${kg ? String(kg.kg).replace(".", ",") + " kg" : "–"}</b>${diff != null ? ` · ${diff > 0 ? "+" : ""}${diff.toFixed(1).replace(".", ",")} seit ${shortDate(CK.kgPrev.date)}` : ""}</span>${h.active_kcal != null ? `<span>Bewegung <b>${Math.round(h.active_kcal)} kcal</b></span>` : ""}</div>`;
 }
 
 // ---------- Aufgaben ----------
@@ -457,6 +514,7 @@ document.addEventListener("click", (e) => {
   if (a === "logout") { sb.auth.signOut(); }
   if (a === "mic") startMic();
   if (a === "new") openNew();
+  if (a === "water") addWater(250);
   if (a === "hhshow") { HH.show = true; render(); }
 });
 document.addEventListener("submit", async (e) => {
@@ -617,7 +675,7 @@ async function hhLoad() {
   ]);
   HH.tasks = t.data || []; HH.checks = c.data || [];
   if (!HH.chan) HH.chan = hb.channel("hh").on("postgres_changes", { event: "*", schema: "public", table: "hh_checks", filter: `household_id=eq.${HH.hid}` }, () => hhLoad()).subscribe();
-  render();
+  render(); ckLoad();
 }
 // Meine (und "wer kann") Haushaltsaufgaben, die heute dran sind. Von anderen erledigte fallen raus.
 function hhToday() {
