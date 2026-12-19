@@ -58,11 +58,20 @@ export async function addDarts(db: any, userId: string) {
   return weekend ? "16:00" : "19:00";
 }
 
+export const MEASURES: [string, string][] = [["shoulder", "Schultern"], ["bust", "Brust"], ["underbust", "Unterbrust"], ["waist", "Taille"], ["belly", "Bauch"], ["hip", "Hüfte"], ["thigh", "Oberschenkel"], ["knee", "Knie"], ["calf", "Wade"], ["arm", "Oberarm"]];
+export function measureReply(m: Record<string, number>) {
+  const l = MEASURES.filter(([k]) => m[k]).map(([k, n]) => `• ${n}: ${String(m[k]).replace(".", ",")} cm`);
+  return `📏 Maße eingetragen:\n${l.join("\n")}\n\n${pick(["Danke! Jetzt sehen wir, wie sich alles verändert.", "Notiert. Maße sagen oft mehr als die Waage. 🐾"])}`;
+}
+
 // Nachricht verstehen: gehört sie zu Kitty (Essen, Wasser ...) oder zum Planer?
 export const ROUTE_SCHEMA = {
   type: "OBJECT",
   properties: {
-    type: { type: "STRING", enum: ["planner", "food", "water", "weight", "treadmill", "mood", "place", "darts", "status"] },
+    type: { type: "STRING", enum: ["planner", "food", "water", "weight", "treadmill", "mood", "place", "darts", "status", "exception", "measure"] },
+    exception: { type: "BOOLEAN", nullable: true },
+    exception_date: { type: "STRING", nullable: true },
+    measure: { type: "OBJECT", nullable: true, properties: Object.fromEntries(MEASURES.map(([k]) => [k, { type: "NUMBER", nullable: true }])) },
     water_ml: { type: "INTEGER", nullable: true },
     kg: { type: "NUMBER", nullable: true },
     minutes: { type: "INTEGER", nullable: true },
@@ -72,7 +81,7 @@ export const ROUTE_SCHEMA = {
     darts: { type: "BOOLEAN", nullable: true },
     food: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, amount_g: { type: "NUMBER" }, kcal: { type: "NUMBER" }, carbs: { type: "NUMBER" }, protein: { type: "NUMBER" }, sugar: { type: "NUMBER" } }, required: ["name", "amount_g", "kcal", "carbs", "protein", "sugar"] } },
   },
-  required: ["type", "water_ml", "kg", "minutes", "mood", "mood_note", "place", "darts", "food"],
+  required: ["type", "water_ml", "kg", "minutes", "mood", "mood_note", "place", "darts", "food", "exception", "exception_date", "measure"],
 };
 export const ROUTE_PROMPT = `Du bist Kitty, die Katze in Lenas Planer-App. Ordne ihre Nachricht EINER Art zu (Feld type):
 - "food": sie hat etwas gegessen/getrunken mit Kalorien ("Mittag: großer Salat mit Hähnchen", "2 Eier und Speck"). Schätze jede Zutat in food: name (deutsch), amount_g, kcal, carbs, protein, sugar (Gramm). Lena isst ketogen; realistisch schätzen.
@@ -82,6 +91,8 @@ export const ROUTE_PROMPT = `Du bist Kitty, die Katze in Lenas Planer-App. Ordne
 - "mood": wie es ihr geht. mood 1 (sehr schlecht) bis 5 (sehr gut), mood_note kurz in ihren Worten.
 - "place": sie sagt, ob sie heute im Büro oder im Homeoffice ist. place.
 - "darts": sie will heute Darts spielen (darts true) oder nicht (false).
+- "exception": sie will einen Ausnahmetag eintragen (Tag, an dem Kalorien nicht zählen, z. B. Geburtstag, Essen gehen, Feiertag) oder wieder entfernen. exception true/false, exception_date YYYY-MM-DD (heute, wenn nichts genannt; Heute ist ${todayB()}).
+- "measure": sie nennt Körpermaße in cm. measure: shoulder (Schultern), bust (Brust), underbust (Unterbrust), waist (Taille), belly (Bauch), hip (Hüfte/Po), thigh (Oberschenkel), knee (Knie), calf (Wade), arm (Oberarm). Nur genannte Werte, sonst null.
 - "status": sie fragt nach ihrem Stand (Wasser, Kalorien, wie viel noch).
 - "planner": alles andere, vor allem Aufgaben, Termine, Erledigtes, Änderungen an Terminen.
 Nicht passende Felder sind null bzw. food eine leere Liste.`;

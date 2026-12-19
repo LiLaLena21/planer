@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { kitty, addDarts, DARTS_URL, ROUTE_SCHEMA, ROUTE_PROMPT, IMAGE_SCHEMA, imagePrompt, healthReply, foodReply, waterLine, kcalLine, moodReply, waterKeyboard, todayB } from "./kitty.ts";
+import { kitty, measureReply, addDarts, DARTS_URL, ROUTE_SCHEMA, ROUTE_PROMPT, IMAGE_SCHEMA, imagePrompt, healthReply, foodReply, waterLine, kcalLine, moodReply, waterKeyboard, todayB } from "./kitty.ts";
 
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
@@ -379,6 +379,16 @@ async function lifeMessage(userId: string, chatId: number, parts: unknown[], rep
       if (r.darts) { const t = await addDarts(db, userId); await reply(`🎯 Darts heute um ${t} ist eingetragen!\nZur Darts-App: ${DARTS_URL}`); await syncEvents(userId); }
       else { await kitty(db, "day", { darts: false }); await reply("Okay, heute kein Darts. Ich frag heute nicht mehr. 🐾"); }
       return true;
+    }
+    if (r.type === "exception" && r.exception !== null) {
+      const d = /^\d{4}-\d{2}-\d{2}$/.test(r.exception_date || "") ? r.exception_date : todayB();
+      await kitty(db, "exception", { on: r.exception, date: d });
+      const when = d === todayB() ? "Heute" : `Der ${d.slice(8)}.${d.slice(5, 7)}.`;
+      await reply(r.exception ? `🎉 ${when} ist ein Ausnahmetag. Genieß es, Kalorien zählen da nicht.` : `${when} ist wieder ein normaler Tag.`); return true;
+    }
+    if (r.type === "measure" && r.measure) {
+      const m = Object.fromEntries(Object.entries(r.measure).filter(([, v]) => typeof v === "number" && v > 0)) as Record<string, number>;
+      if (Object.keys(m).length) { await kitty(db, "measure", m); await reply(measureReply(m)); return true; }
     }
     if (r.type === "status") { const s = await kitty(db, "summary"); await reply(`${kcalLine(s)}\n${waterLine(s)}\n🏃‍♀️ Laufband: ${s.treadmill_min ?? 0} von 30 Min`); return true; }
   } catch (e) { console.error("life", e); await reply("Das wollte ich eintragen, aber es hat nicht geklappt. Magst du es nochmal schicken?"); return true; }
