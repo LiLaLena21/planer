@@ -397,7 +397,6 @@ function renderStart() {
   const inMin = next ? toMin(next.due_time) - nowMin() : 0;
   return `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">
       <div style="display:flex;flex-direction:column;gap:2px"><p class="sub">${longDate(t)}</p><h1>${greet}</h1></div>
-      ${HH.user ? `<button class="chip" data-act="place" aria-label="Arbeitsort wechseln"><span class="dot" style="background:${office ? "var(--blue)" : "#A8D5BA"}"></span>${office ? "Büro" : "Homeoffice"}</button>` : ""}
     </div>
     ${dayBar()}
     <section class="hero">
@@ -667,7 +666,8 @@ function renderKalender() {
     const place = wd === 0 || wd === 6 ? "Wochenende" : S.selDay === t && DAY.place === "office" ? "Büro" : S.selDay === t ? "Homeoffice" : "";
     list = `<section style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="lbl">${S.selDay === t ? "Heute · " : ""}${longDate(S.selDay)}</h2><span style="display:flex;gap:12px;align-items:center"><span style="font-size:12px;color:var(--muted)">${place}</span><button class="addbtn" data-act="new">+ Termin</button></span></div>${timelineHTML(S.selDay)}</section>`;
   }
-  return `<h1>Kalender</h1>
+  const office = DAY.place === "office";
+  return `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><h1>Kalender</h1>${HH.user ? `<button class="chip" data-act="place" aria-label="Arbeitsort heute wechseln"><span class="dot" style="background:${office ? "var(--blue)" : "#A8D5BA"}"></span>Heute: ${office ? "Büro" : "Homeoffice"}</button>` : ""}</div>
     <div class="monthbar"><h2>${MON[m]}${y !== +t.slice(0, 4) ? " " + y : ""}</h2><div style="display:flex;gap:4px">
       <button class="navbtn" data-month="-1" aria-label="Vorheriger Monat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button class="navbtn" data-month="1" aria-label="Nächster Monat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
