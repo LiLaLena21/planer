@@ -24,12 +24,12 @@ const Kitty = (() => {
   const NS = "http://www.w3.org/2000/svg";
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let root, svg, room, shadow, breath, flip, sprite, fx, bubble, clock, petBtn;
-  let vw = 420, time = null, timeOverride = null, sleepy = false, happy = false;
+  let vw = 420, time = null, act = null, timeOverride = null, sleepy = false, happy = false;
   const st = { row: 0, f: 0, x: 250, y: 288, sc: .55, dir: 1, pet: 0 };
   let once = false, n = 0, move = null, queue = [], msg = null, msgUntil = 0, idle = Math.floor(Math.random() * 8), seed = Math.floor(Math.random() * 97), petTimer;
 
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const pick = (k, i) => { const a = SAY[k] || SAY[time]; return a[(i + seed) % a.length]; };
+  const pick = (k, i) => { const a = SAY[k] || SAY[act]; return a[(i + seed) % a.length]; };
   // Sonnenauf- und -untergang für Ilsfeld (49,05° N, 9,25° O), in Minuten Berliner Zeit
   function sun(date) {
     const rad = Math.PI / 180, lat = 49.05, lon = 9.25;
@@ -42,6 +42,8 @@ const Kitty = (() => {
     const tz = Math.round(off / 6e4);
     return { rise: 720 - 4 * (lon + ha) - eq + tz, set: 720 - 4 * (lon - ha) - eq + tz };
   }
+  // Kitty geht erst um 22 Uhr schlafen; vorher ist sie im dunklen Zimmer noch wach wie abends
+  function actOf(room) { if (room !== "Nacht") return room; const h = parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).format(new Date()), 10) % 24; return h >= 22 || h < 5 ? "Nacht" : "Abend"; }
   // Morgen: ab 30 Min vor Sonnenaufgang für 3 Std · Abend: 1 Std vor bis 1 Std nach Sonnenuntergang · danach Nacht
   function tod() {
     if (timeOverride) return timeOverride;
@@ -52,7 +54,7 @@ const Kitty = (() => {
     if (t >= s.set - 60 && t < s.set + 60) return "Abend";
     return "Nacht";
   }
-  const base = () => BASE[time];
+  const base = () => BASE[act];
   const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 
   function build() {
@@ -70,12 +72,12 @@ const Kitty = (() => {
     petBtn = document.createElement("button"); petBtn.className = "kpet"; petBtn.setAttribute("aria-label", "Kitty streicheln"); root.appendChild(petBtn);
     petBtn.addEventListener("click", (e) => { e.stopPropagation(); pet(); });
   }
-  function home() { const h = HOME[time]; move = null; queue = []; Object.assign(st, { x: h[0], y: h[1], sc: h[2], dir: 1, row: base(), f: 0 }); once = false; if (time === "Morgen") play(4); }
+  function home() { const h = HOME[act]; move = null; queue = []; Object.assign(st, { x: h[0], y: h[1], sc: h[2], dir: 1, row: base(), f: 0 }); once = false; if (act === "Morgen") play(4); }
   function play(row) { once = true; st.row = row; st.f = 0; }
 
   function draw() {
     if (!root) return;
-    const hx = HOME[time][0], full = vw >= SW;
+    const hx = HOME[act][0], full = vw >= SW;
     const vx = Math.max(0, Math.min(SW - vw, (full ? hx : st.x) - vw / 2));
     svg.setAttribute("viewBox", `${vx} 0 ${vw} ${SH}`);
     root.style.aspectRatio = `${vw} / ${SH}`;
@@ -94,7 +96,7 @@ const Kitty = (() => {
     }
     fx.setAttribute("transform", `translate(${cx + (row === 7 ? 20 : 0)} ${cy - (row === 7 ? 95 : 185) * sc})`);
     // Sprechblase
-    const txt = st.pet > 0 && row !== 7 ? pick("pet", st.pet) : (msg && Date.now() < msgUntil ? msg : (happy && time !== "Nacht" ? pick("done", idle) : sleepy && time !== "Nacht" ? pick("period", idle) : pick(time, idle)));
+    const txt = st.pet > 0 && row !== 7 ? pick("pet", st.pet) : (msg && Date.now() < msgUntil ? msg : (happy && act !== "Nacht" ? pick("done", idle) : sleepy && act !== "Nacht" ? pick("period", idle) : pick(act, idle)));
     if (bubble.textContent !== txt) bubble.textContent = txt;
     const rel = (cx - vx) / vw;
     bubble.style.left = rel > .5 ? "auto" : ((cx - vx + 70 * sc + 8) / vw * 100) + "%";
@@ -108,7 +110,7 @@ const Kitty = (() => {
 
   function wander() {
     if (st.y < 200) { queue.push({ type: "jump", x: 445, y: FLOOR, sc: FS }); queue.push({ type: "walk", tx: rnd(200, 430) }); }
-    else if (time === "Mittag" && Math.random() < .5) { queue.push({ type: "walk", tx: 445 }); queue.push({ type: "jump", x: 520, y: 152, sc: .55 }); }
+    else if (act === "Mittag" && Math.random() < .5) { queue.push({ type: "walk", tx: 445 }); queue.push({ type: "jump", x: 520, y: 152, sc: .55 }); }
     else { let tx = rnd(200, 440); if (Math.abs(tx - st.x) < 60) tx = st.x > 320 ? tx - 130 : tx + 130; queue.push({ type: "walk", tx: Math.max(200, Math.min(440, tx)) }); }
   }
   function runMove() {
@@ -125,7 +127,7 @@ const Kitty = (() => {
   }
   function step() {
     n++;
-    const t = tod(); if (t !== time) { time = t; home(); }
+    const t = tod(), a = actOf(t); if (t !== time || a !== act) { time = t; act = a; home(); }
     if (n % 200 === 0) idle++;
     const b = base();
     if ((move || queue.length) && st.pet === 0) { runMove(); return draw(); }
@@ -145,11 +147,11 @@ const Kitty = (() => {
   function pet() { clearTimeout(petTimer); st.pet++; petTimer = setTimeout(() => { st.pet = 0; draw(); }, 2600); draw(); }
 
   return {
-    mount(slot, w) { if (!root) { build(); time = tod(); home(); if (!reduce) setInterval(step, 110); } vw = w || 420; slot.appendChild(root); draw(); },
+    mount(slot, w) { if (!root) { build(); time = tod(); act = actOf(time); home(); if (!reduce) setInterval(step, 110); } vw = w || 420; slot.appendChild(root); draw(); },
     // Kitty reagiert auf etwas, das Lena gemacht hat
     say(kind, text) {
       msg = text || pick(kind, Math.floor(Math.random() * 99)); msgUntil = Date.now() + 5000;
-      if (time !== "Nacht" && !move) play(st.y < 200 ? 2 : time === "Abend" ? 1 : 3);
+      if (act !== "Nacht" && !move) play(st.y < 200 ? 2 : act === "Abend" ? 1 : 3);
       draw();
     },
     setSleepy(v) { sleepy = !!v; },
