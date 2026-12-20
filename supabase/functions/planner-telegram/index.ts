@@ -108,7 +108,7 @@ async function gemini(parts: unknown[], schema: unknown) {
   return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}");
 }
 
-type Item = { title: string; kind: "task" | "event"; area: "arbeit" | "privat"; due_date: string | null; due_time: string | null; duration_min: number | null; all_day?: boolean };
+type Item = { title: string; kind: "task" | "event"; area: "arbeit" | "privat"; due_date: string | null; due_time: string | null; duration_min: number | null; all_day?: boolean; end_date?: string | null };
 
 function tidyTitle(t: string): string {
   let s = t.trim();
@@ -131,8 +131,9 @@ const ITEM_SCHEMA = {
     due_time: { type: "STRING", nullable: true },
     duration_min: { type: "INTEGER", nullable: true },
     all_day: { type: "BOOLEAN", nullable: true },
+    end_date: { type: "STRING", nullable: true },
   },
-  required: ["title", "kind", "area", "due_date", "due_time", "duration_min", "all_day"],
+  required: ["title", "kind", "area", "due_date", "due_time", "duration_min", "all_day", "end_date"],
 };
 const VALUES_SCHEMA = {
   type: "OBJECT",
@@ -174,7 +175,7 @@ Entscheide, was die Nachricht der Nutzerin will (Feld intent):
 
 Bei answer und update traegst du die NEUEN Werte in set_due_date, set_due_time, set_duration_min, set_all_day, set_title, set_area ein. Felder, die sie nicht nennt, sind null.
 Formate: Datum YYYY-MM-DD ("11.12.26" = 2026-12-11), Uhrzeit HH:MM, Dauer in Minuten ("von 10 bis 12 Uhr" = set_due_time "10:00" und set_duration_min 120).
-Bei intent ungleich "new" ist items eine leere Liste. Fuer items: kind "event" fuer Termine und Verabredungen, sonst "task". area "arbeit" fuer Job-Themen, sonst "privat". title kurz, ohne Datum/Uhrzeit, normale deutsche Schreibweise. Nichts raten.`;
+Bei intent ungleich "new" ist items eine leere Liste. Fuer items: kind "event" fuer Termine und Verabredungen, sonst "task". Mehrtaegiges (Urlaub, Reise, \"vom 21.12. bis 8.1.\"): EIN Eintrag mit due_date = erster Tag, end_date = letzter Tag (einschliesslich), all_day true. Sonst end_date null. area "arbeit" fuer Job-Themen, sonst "privat". title kurz, ohne Datum/Uhrzeit, normale deutsche Schreibweise. Nichts raten.`;
   return await gemini([{ text: prompt }, ...parts], {
     type: "OBJECT",
     properties: {
@@ -253,6 +254,7 @@ function cleanItems(items: Item[] | null | undefined): Item[] {
   return (items ?? []).filter((i) => i?.title?.trim() && !onlyDateish(i.title)).map((i) => ({
     ...i, title: tidyTitle(i.title), due_date: okDate(i.due_date), due_time: okTime(i.due_time),
     duration_min: i.duration_min && i.duration_min > 0 ? i.duration_min : null, all_day: !!i.all_day,
+    end_date: okDate(i.end_date) && okDate(i.due_date) && i.end_date! > i.due_date! ? i.end_date : null,
   }));
 }
 
@@ -340,6 +342,7 @@ function fmtDate(d: string | null) {
 }
 function line(t: { title: string; kind: string; area: string; due_date: string | null; due_time: string | null; duration_min?: number | null; all_day?: boolean }) {
   let time = t.due_time ? t.due_time.slice(0, 5) : (t.all_day ? "ganztägig" : "");
+  if ((t as any).repeat_until && (t as any).repeat === "daily") time = `bis ${fmtDate((t as any).repeat_until)}`;
   if (t.due_time && t.duration_min && t.due_date) time += "–" + plusMinutes(t.due_date, t.due_time.slice(0, 5), t.duration_min).slice(11, 16);
   const when = [fmtDate(t.due_date), time].filter(Boolean).join(" ");
   return `${t.kind === "event" ? "📅" : "•"} ${t.title}${when ? ` (${when})` : ""} · ${t.area === "arbeit" ? "Arbeit" : "Privat"}`;
@@ -441,7 +444,7 @@ async function processMessage(userId: string, chatId: number | null, parts: unkn
   if (plan.intent === "new") {
     const items = cleanItems(plan.items);
     if (items.length) {
-      const rows = items.map((i) => ({ user_id: userId, title: i.title, kind: i.kind, area: i.area, due_date: i.due_date, due_time: i.due_time, duration_min: i.duration_min, all_day: !!i.all_day, source: chatId === null ? "app" : "telegram" }));
+      const rows = items.map((i) => ({ user_id: userId, title: i.title, kind: i.kind, area: i.area, due_date: i.due_date, due_time: i.end_date ? null : i.due_time, duration_min: i.end_date ? null : i.duration_min, all_day: !!i.all_day || !!i.end_date, ...(i.end_date ? { repeat: "daily", repeat_until: i.end_date } : {}), source: chatId === null ? "app" : "telegram" }));
       const { error } = await db.from("planner_tasks").insert(rows);
       if (error) throw error;
       await reply(`Hab ich notiert:\n${rows.map(line).join("\n")}`);

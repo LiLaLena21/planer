@@ -375,7 +375,7 @@ function timelineHTML(day) {
 }
 const top3 = () => S.tasks.filter((x) => x.top3_date === todayISO() && x.kind === "task").slice(0, 3);
 function dartsWindow() {
-  const wd = new Date(todayISO() + "T12:00:00Z").getUTCDay(), m = nowMin(), we = wd === 0 || wd === 6;
+  const m = nowMin(), we = freeDay(todayISO());
   return we ? m >= 11 * 60 && m < 15 * 60 : m >= 17 * 60 && m < 21 * 60;
 }
 function goalsList() {
@@ -663,7 +663,7 @@ function renderKalender() {
   let list = "";
   if (S.selDay) {
     const wd = new Date(S.selDay + "T12:00:00Z").getUTCDay();
-    const place = wd === 0 || wd === 6 ? "Wochenende" : S.selDay === t && DAY.place === "office" ? "Büro" : S.selDay === t ? "Homeoffice" : "";
+    const place = holiday(S.selDay) ? "Feiertag" : vacation(S.selDay) ? "Urlaub" : wd === 0 || wd === 6 ? "Wochenende" : S.selDay === t && DAY.place === "office" ? "Büro" : S.selDay === t ? "Homeoffice" : "";
     list = `<section style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="lbl">${S.selDay === t ? "Heute · " : ""}${longDate(S.selDay)}</h2><span style="display:flex;gap:12px;align-items:center"><span style="font-size:12px;color:var(--muted)">${place}</span><button class="addbtn" data-act="new">+ Termin</button></span></div>${timelineHTML(S.selDay)}</section>`;
   }
   const office = DAY.place === "office";
@@ -922,7 +922,7 @@ function goalTap(id) {
   if (id.startsWith("t:")) toggle(id.slice(2));
 }
 async function addDarts() {
-  const t = todayISO(), wd = new Date(t + "T12:00:00Z").getUTCDay(), we = wd === 0 || wd === 6;
+  const t = todayISO(), we = freeDay(t);
   if (S.tasks.some((x) => occursOn(x, t) && /darts/i.test(x.title))) return;
   await sb.from("planner_tasks").insert({ user_id: S.user.id, title: "Darts mit Pascal", kind: "event", area: "privat", due_date: t, due_time: we ? "16:00" : "19:00", duration_min: 60, source: "app" });
   await callSync({ action: "sync" }); load();
@@ -1032,14 +1032,14 @@ function hIsoWeek(d = new Date()) {
 const hPeriod = (t) => (t.freq === "daily" ? hDay() : t.freq === "weekly" ? hIsoWeek() : hMonth());
 // Wochenend-Tage mit vollem Kalender markieren (für Mochis Tagesauswahl)
 function dayFull(day) {
-  const ev = S.tasks.filter((x) => x.kind === "event" && occursOn(x, day) && x.status !== "draft" && !/darts|check-?in/i.test(x.title || ""));
+  const ev = S.tasks.filter((x) => x.kind === "event" && occursOn(x, day) && x.status !== "draft" && !/darts|check-?in|urlaub/i.test(x.title || ""));
   if (ev.some((x) => x.all_day || (x.duration_min || 0) >= 180)) return true;
   return ev.length >= 3 || ev.reduce((s, x) => s + (x.duration_min || 60), 0) >= 240;
 }
 async function hhBusySync() {
   if (!HH.user || !S.tasks.length) return;
   const rows = [];
-  for (let i = 0; i < 8; i++) { const d = todayISO(i), wd = new Date(d + "T12:00:00Z").getUTCDay(); if (wd === 0 || wd === 6) rows.push({ user_id: HH.user.id, date: d, busy: dayFull(d), updated_at: new Date().toISOString() }); }
+  for (let i = 0; i < 8; i++) { const d = todayISO(i), free = freeDay(d); rows.push({ user_id: HH.user.id, date: d, free, busy: free ? dayFull(d) : false, updated_at: new Date().toISOString() }); }
   if (rows.length) await hb.from("day_info").upsert(rows, { onConflict: "user_id,date" });
 }
 async function hhLoad() {
