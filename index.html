@@ -591,20 +591,20 @@ function renderAufgaben() {
   const t = todayISO();
   const pass = (x) => S.filter === "Alle" || (S.filter === "Arbeit") === (x.area === "arbeit");
   const tasks = S.tasks.filter((x) => x.kind === "task" && pass(x));
-  const today = tasks.filter((x) => x.repeat ? x.status === "open" && occursOn(x, t) : x.due_date && x.due_date <= t && (x.status === "open" || doneToday(x)));
+  const today = tasks.filter((x) => x.top3_date === t && (x.status === "open" || doneToday(x)) || (x.repeat ? x.status === "open" && occursOn(x, t) : x.due_date && x.due_date <= t && (x.status === "open" || doneToday(x))));
   today.sort((a, b) => isDone(a, t) - isDone(b, t) || (b.top3_date === t) - (a.top3_date === t));
   const nDone = S.tasks.filter(doneToday).length + S.tasks.filter((x) => x.repeat && (x.done_dates || []).includes(t)).length;
-  const open = tasks.filter((x) => x.status === "open" && !x.repeat);
+  const open = tasks.filter((x) => x.status === "open" && !x.repeat && x.top3_date !== t);
   const groups = [
     ["Morgen", open.filter((x) => x.due_date === todayISO(1))],
     ["Diese Woche", open.filter((x) => x.due_date > todayISO(1) && x.due_date <= todayISO(7))],
     ["Später", open.filter((x) => x.due_date > todayISO(7))],
-    ["Irgendwann", open.filter((x) => !x.due_date)],
+    ["Irgendwann", open.filter((x) => !x.due_date && x.top3_date !== t)],
     ["Wiederkehrend", tasks.filter((x) => x.repeat && x.status === "open")],
   ].filter((g) => g[1].length);
   const row = (x) => { const d = isDone(x, t), od = !d && !x.repeat && x.due_date < t, star = x.top3_date === t;
     return `<div class="trow"><button class="check ${d ? "done" : ""}" data-toggle="${x.id}" aria-label="Erledigt"><span>${d ? TICK : ""}</span></button><span class="tt ${d ? "strike" : ""}" data-edit="${x.id}">${esc(x.title)}${repMark(x)}</span>${od ? `<span class="note" style="color:var(--red)">seit ${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span><button class="check" data-star="${x.id}" aria-label="${star ? "Aus Top 3 nehmen" : "Als Top 3 markieren"}" aria-pressed="${star}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="${star ? "#F2C878" : "none"}" stroke="${star ? "#F2C878" : "#6E727A"}" stroke-width="1.6" stroke-linejoin="round"/></svg></button></div>`; };
-  const grow = (x) => `<div class="grow">${x.repeat ? `<span style="width:30px;color:var(--dim);text-align:center">↻</span>` : `<button class="check" data-toggle="${x.id}" aria-label="Erledigt"><span></span></button>`}<span class="tt" data-edit="${x.id}">${esc(x.title)}</span>${x.repeat ? `<span class="note">${REP[x.repeat]}</span>` : x.due_date ? `<span class="note">${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span></div>`;
+  const grow = (x) => `<div class="grow">${x.repeat ? `<span style="width:30px;color:var(--dim);text-align:center">↻</span>` : `<button class="check" data-toggle="${x.id}" aria-label="Erledigt"><span></span></button>`}<span class="tt" data-edit="${x.id}">${esc(x.title)}</span>${x.repeat ? `<span class="note">${REP[x.repeat]}</span>` : x.due_date ? `<span class="note">${shortDate(x.due_date)}</span>` : ""}<span class="dot" style="background:${color(x)}"></span>${!x.repeat && x.status === "open" ? `<button class="check" data-star="${x.id}" aria-label="Als Top 3 für heute markieren" aria-pressed="false" style="width:34px;min-width:34px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="none" stroke="#8A8C92" stroke-width="1.6" stroke-linejoin="round"/></svg></button>` : ""}</div>`;
   const mic = ("webkitSpeechRecognition" in window || "SpeechRecognition" in window);
   const wk = weekDone(), P = [[14,58],[40,52],[66,62],[84,68],[100,50],[128,44],[140,30],[156,24],[176,42],[198,38],[218,34],[238,28],[254,18],[268,12],[282,32],[300,28],[318,24],[334,20],[110,62],[200,24]];
   const branch = `<div class="card" style="padding:12px 14px 10px;display:flex;flex-direction:column;gap:4px">
