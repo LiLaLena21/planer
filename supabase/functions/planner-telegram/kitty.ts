@@ -129,6 +129,9 @@ export function healthReply(h: Record<string, any>, s: Summary) {
   const day = h.date && h.date !== s.date ? ` für den ${h.date.slice(8)}.${h.date.slice(5, 7)}.` : "";
   return `Eingetragen${day}:\n${p.join("\n") || "(nichts Lesbares gefunden)"}\n\n${pick(["Danke! Jetzt weiß ich Bescheid. 🐾", "Schnurr, alles notiert.", "Gespeichert, du fleißige Datensammlerin."])}`;
 }
-export function foodReply(items: { name: string; kcal: number }[], s: Summary) {
-  return `Hab ich eingetragen:\n${items.map((i) => `• ${i.name} (${Math.round(i.kcal)} kcal)`).join("\n")}\n\n${kcalLine(s)}`;
+export function foodReply(items: { name: string; kcal: number }[], s: Summary & { items?: { name: string; amount_g: number; kcal: number; db: boolean }[] }) {
+  const list = s.items?.length ? s.items : items.map((i) => ({ ...i, amount_g: 0, db: false }));
+  const total = Math.round(list.reduce((a, i) => a + Number(i.kcal || 0), 0));
+  const lines = list.map((i) => `• ${i.name}${i.amount_g ? ` ${Math.round(i.amount_g)} g` : ""}: ${Math.round(i.kcal)} kcal${i.db ? "" : " (geschätzt)"}`).join("\n");
+  return `Als eine Mahlzeit eingetragen (${total} kcal):\n${lines}\n\n${kcalLine(s)}`;
 }
