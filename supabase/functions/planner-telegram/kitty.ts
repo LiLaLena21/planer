@@ -110,7 +110,7 @@ export const IMAGE_SCHEMA = {
   required: ["type", "health", "food"],
 };
 export const imagePrompt = (caption: string) => `Heute ist ${todayB()} (Europe/Berlin). Was zeigt das Bild? (Feld type)
-- "health": ein Screenshot aus Samsung Health oder einer ähnlichen Gesundheits-App (Schlaf, Schritte, Herzfrequenz, Gewicht, Körperfett, Training, Kalorienverbrauch). Lies ALLE sichtbaren Werte in health aus. date: der Tag, zu dem die Werte gehören (YYYY-MM-DD; Schlaf gehört zum Tag des Aufwachens; "Heute" = ${todayB()}, "Gestern" = ${todayB(-1)}). sleep_min = gesamte Schlafdauer in Minuten, Schlafphasen in Minuten, sleep_start/sleep_end als ISO-Zeit mit +01:00. Nur Werte, die wirklich zu sehen sind, sonst null.
+- "health": ein Screenshot aus Samsung Health oder einer ähnlichen Gesundheits-App (Schlaf, Schritte, Herzfrequenz, Gewicht, Körperfett, Training, Kalorienverbrauch). Lies ALLE sichtbaren Werte in health aus. date: der Tag, zu dem die Werte gehören (YYYY-MM-DD; Schlaf gehört zum Tag des Aufwachens; "Heute" = ${todayB()}, "Gestern" = ${todayB(-1)}). sleep_min = TATSÄCHLICHE Schlafzeit in Minuten (Samsung: "Tatsächliche Schlafzeit", ohne Wachzeit; NICHT die Zeit im Bett und nicht der Zeitraum vom Einschlafen bis Aufwachen), Schlafphasen in Minuten, sleep_start/sleep_end als ISO-Zeit mit +01:00. Nur Werte, die wirklich zu sehen sind, sonst null.
 - "food": ein Foto von Essen oder einer Verpackung/Nährwerttabelle. Schätze in food jede Zutat (name deutsch, amount_g, kcal, carbs, protein, sugar).
 - "calendar": Termine, Kalender, Dienstplan, Terminbestätigung.
 - "other": nichts davon.
