@@ -116,13 +116,14 @@ Deno.serve(async (req) => {
       }
     }
     // Darts: Wochenende mittags (12 Uhr), unter der Woche abends (18 Uhr)
-    const dartsAt = weekend ? 12 * 60 : 18 * 60;
+    const free = weekend || await freeDay(s.user_id, t);
+    const dartsAt = free ? 12 * 60 : 18 * 60;
     if (force === "darts" || (s.last_darts !== t && n >= dartsAt && n < dartsAt + 60)) {
       let decided = false;
       try { const sm = await kitty(db, "summary"); decided = sm.darts !== null; } catch (e) { console.error(e); }
       await db.from("planner_settings").update({ last_darts: t }).eq("user_id", s.user_id);
       if (!decided || force === "darts") {
-        await say(s.telegram_chat_id, pick(["Lust auf eine Runde Darts mit Pascal? 🎯", "Wie wär's heute mit Darts? Ich halte die Pfeile. 🎯", "Darts-Zeit? Pascal wartet bestimmt schon. 🎯"]), { reply_markup: dartsKeyboard(weekend) });
+        await say(s.telegram_chat_id, pick(["Lust auf eine Runde Darts mit Pascal? 🎯", "Wie wär's heute mit Darts? Ich halte die Pfeile. 🎯", "Darts-Zeit? Pascal wartet bestimmt schon. 🎯"]), { reply_markup: dartsKeyboard(free) });
         sent++;
       }
     }

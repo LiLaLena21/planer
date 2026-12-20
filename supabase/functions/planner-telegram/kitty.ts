@@ -50,8 +50,17 @@ export function moodReply(m: number) {
 }
 
 // Darts-Termin im Planer anlegen (Google-Sync läuft danach über syncEvents)
+function easter(y: number) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(y, mo - 1, da); }
+// Freier Tag: Wochenende, Feiertag (BW) oder Urlaub im Kalender
+export async function freeDay(db: any, userId: string, d: string) {
+  const wd = new Date(d + "T12:00:00Z").getUTCDay(); if (wd === 0 || wd === 6) return true;
+  const off = Math.round((Date.parse(d + "T00:00:00Z") - easter(+d.slice(0, 4))) / 86400000);
+  if (["01-01", "01-06", "05-01", "10-03", "11-01", "12-25", "12-26"].includes(d.slice(5)) || [-2, 1, 39, 50, 60].includes(off)) return true;
+  const { data } = await db.from("planner_tasks").select("due_date,repeat,repeat_until").eq("user_id", userId).eq("kind", "event").ilike("title", "%urlaub%").lte("due_date", d).limit(50);
+  return (data ?? []).some((x: any) => x.due_date === d || (x.repeat === "daily" && x.repeat_until && d <= x.repeat_until));
+}
 export async function addDarts(db: any, userId: string) {
-  const t = todayB(), wd = new Date(t + "T12:00:00Z").getUTCDay(), weekend = wd === 0 || wd === 6;
+  const t = todayB(), weekend = await freeDay(db, userId, t);
   const { data: ex } = await db.from("planner_tasks").select("id").eq("user_id", userId).eq("due_date", t).ilike("title", "%darts%").limit(1);
   if (!ex?.length) await db.from("planner_tasks").insert({ user_id: userId, title: "Darts mit Pascal", kind: "event", area: "privat", due_date: t, due_time: weekend ? "16:00" : "19:00", duration_min: 90, all_day: false, source: "telegram" });
   await kitty(db, "day", { darts: true });
