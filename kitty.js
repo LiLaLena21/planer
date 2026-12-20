@@ -24,7 +24,7 @@ const Kitty = (() => {
   const NS = "http://www.w3.org/2000/svg";
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let root, svg, room, shadow, breath, flip, sprite, fx, bubble, clock, petBtn;
-  let vw = 420, time = null, act = null, timeOverride = null, sleepy = false, happy = false;
+  let celebUntil = 0, vw = 420, time = null, act = null, timeOverride = null, sleepy = false, happy = false;
   const st = { row: 0, f: 0, x: 250, y: 288, sc: .55, dir: 1, pet: 0 };
   let once = false, n = 0, move = null, queue = [], msg = null, msgUntil = 0, idle = Math.floor(Math.random() * 8), seed = Math.floor(Math.random() * 97), petTimer;
 
@@ -150,13 +150,24 @@ const Kitty = (() => {
     mount(slot, w) { if (!root) { build(); time = tod(); act = actOf(time); home(); if (!reduce) setInterval(step, 110); } vw = w || 420; slot.appendChild(root); draw(); },
     // Kitty reagiert auf etwas, das Lena gemacht hat
     say(kind, text) {
+      if (kind === "done" && !text) return this.celebrate();
+      if (Date.now() < celebUntil) return;
       msg = text || pick(kind, Math.floor(Math.random() * 99)); msgUntil = Date.now() + 5000;
       if (act !== "Nacht" && !move) play(st.y < 200 ? 2 : act === "Abend" ? 1 : 3);
       draw();
     },
     setSleepy(v) { sleepy = !!v; },
     // Alle Tagesziele geschafft: Kitty freut sich (einmal mit Sprung, danach fröhliche Sprüche)
-    setHappy(v) { const was = happy; happy = !!v; if (happy && !was) this.say("done"); },
+    setHappy(v) { const was = happy; happy = !!v; if (happy && !was) this.celebrate(); },
+    // Freudensprung: auch abends, unterbricht Laufen; auf dem Kratzbaum nur Schwanzwedeln
+    celebrate() {
+      if (Date.now() < celebUntil) return; celebUntil = Date.now() + 3000;
+      msg = pick("done", Math.floor(Math.random() * 99)); msgUntil = Date.now() + 6000;
+      if (act === "Nacht") return draw();
+      move = null; queue = [];
+      if (st.y >= 200) { play(3); setTimeout(() => { if (!move) play(3); }, 1300); } else play(1);
+      draw();
+    },
     setTime(t) { timeOverride = t; },
   };
 })();
