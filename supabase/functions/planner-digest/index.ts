@@ -42,6 +42,15 @@ function evLine(t: T) {
 }
 const buttons = (list: T[]) => ({ inline_keyboard: list.slice(0, 10).map((t) => [{ text: `✓ ${t.title}`.slice(0, 60), callback_data: `done:${t.id}` }]) });
 
+// Feiertage (Baden-Württemberg) und Urlaub aus dem Kalender: dann keine Büro-Frage
+function easter(y: number) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(y, mo - 1, da); }
+async function freeDay(userId: string, d: string) {
+  const off = Math.round((Date.parse(d + "T00:00:00Z") - easter(+d.slice(0, 4))) / 86400000);
+  if (["01-01", "01-06", "05-01", "10-03", "11-01", "12-25", "12-26"].includes(d.slice(5)) || [-2, 1, 39, 50, 60].includes(off)) return true;
+  const { data } = await db.from("planner_tasks").select("due_date,repeat,repeat_until").eq("user_id", userId).eq("kind", "event").neq("status", "draft").ilike("title", "%urlaub%").lte("due_date", d).limit(50);
+  return (data ?? []).some((x) => occursOn(x, d));
+}
+
 async function morning(chatId: number, userId: string) {
   const t = today();
   const { data } = await db.from("planner_tasks").select("*").eq("user_id", userId).eq("status", "open")
@@ -101,7 +110,7 @@ Deno.serve(async (req) => {
       await morning(s.telegram_chat_id, s.user_id);
       await db.from("planner_settings").update({ last_morning: t }).eq("user_id", s.user_id); sent++;
       // Unter der Woche: Büro oder Homeoffice?
-      if (!weekend && s.last_place !== t) {
+      if (!weekend && s.last_place !== t && !(await freeDay(s.user_id, t))) {
         await say(s.telegram_chat_id, pick(["Wo arbeitest du heute?", "Büro oder Homeoffice heute?", "Bleibst du heute bei mir oder fährst du ins Büro?"]), { reply_markup: placeKeyboard });
         await db.from("planner_settings").update({ last_place: t }).eq("user_id", s.user_id);
       }
