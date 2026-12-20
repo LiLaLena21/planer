@@ -30,7 +30,28 @@ const Kitty = (() => {
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (k, i) => { const a = SAY[k] || SAY[time]; return a[(i + seed) % a.length]; };
-  function tod() { if (timeOverride) return timeOverride; const h = parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).format(new Date()), 10); return h < 10 && h >= 5 ? "Morgen" : h < 17 && h >= 5 ? "Mittag" : h < 22 && h >= 5 ? "Abend" : "Nacht"; }
+  // Sonnenauf- und -untergang für Ilsfeld (49,05° N, 9,25° O), in Minuten Berliner Zeit
+  function sun(date) {
+    const rad = Math.PI / 180, lat = 49.05, lon = 9.25;
+    const start = Date.UTC(date.getUTCFullYear(), 0, 0), doy = Math.floor((date - start) / 864e5);
+    const g = 2 * Math.PI / 365 * (doy - 1);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl)) - Math.tan(lat * rad) * Math.tan(decl)) / rad;
+    const off = -new Date(date.toLocaleString("en-US", { timeZone: "UTC" })).getTime() + new Date(date.toLocaleString("en-US", { timeZone: "Europe/Berlin" })).getTime();
+    const tz = Math.round(off / 6e4);
+    return { rise: 720 - 4 * (lon + ha) - eq + tz, set: 720 - 4 * (lon - ha) - eq + tz };
+  }
+  // Morgen: ab 30 Min vor Sonnenaufgang für 3 Std · Abend: 1 Std vor bis 1 Std nach Sonnenuntergang · danach Nacht
+  function tod() {
+    if (timeOverride) return timeOverride;
+    const now = new Date(), [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false }).format(now).split(":").map((x) => parseInt(x, 10));
+    const t = (h % 24) * 60 + m, s = sun(now);
+    if (t >= s.rise - 30 && t < s.rise + 150) return "Morgen";
+    if (t >= s.rise + 150 && t < s.set - 60) return "Mittag";
+    if (t >= s.set - 60 && t < s.set + 60) return "Abend";
+    return "Nacht";
+  }
   const base = () => BASE[time];
   const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 
