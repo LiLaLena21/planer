@@ -667,7 +667,7 @@ function renderKalender() {
     list = `<section style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="lbl">${S.selDay === t ? "Heute · " : ""}${longDate(S.selDay)}</h2><span style="display:flex;gap:12px;align-items:center"><span style="font-size:12px;color:var(--muted)">${place}</span><button class="addbtn" data-act="new">+ Termin</button></span></div>${timelineHTML(S.selDay)}</section>`;
   }
   const office = DAY.place === "office";
-  return `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><h1>Kalender</h1>${HH.user ? `<button class="chip" data-act="place" aria-label="Arbeitsort heute wechseln"><span class="dot" style="background:${office ? "var(--blue)" : "#A8D5BA"}"></span>Heute: ${office ? "Büro" : "Homeoffice"}</button>` : ""}</div>
+  return `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><h1>Kalender</h1>${HH.user && !freeDay(todayISO()) ? `<button class="chip" data-act="place" aria-label="Arbeitsort heute wechseln"><span class="dot" style="background:${office ? "var(--blue)" : "#A8D5BA"}"></span>Heute: ${office ? "Büro" : "Homeoffice"}</button>` : ""}</div>
     <div class="monthbar"><h2>${MON[m]}${y !== +t.slice(0, 4) ? " " + y : ""}</h2><div style="display:flex;gap:4px">
       <button class="navbtn" data-month="-1" aria-label="Vorheriger Monat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button class="navbtn" data-month="1" aria-label="Nächster Monat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
@@ -788,6 +788,15 @@ function pastStart(d) {
     <div class="goals">${goals.map(([t, sub, on]) => `<div class="goal ${on ? "on" : ""}"><span class="dotc">${on ? TICK : ""}</span><span style="min-width:0"><b>${t}</b><small>${sub}</small></span></div>`).join("")}</div>
     <div class="minis">${[["AUFGABEN", "var(--pink)", tk.done.length, "erledigt"], ["HAUSHALT", "#C3B1E1", hh, "von dir"], ["SCHLAF", "#C3B1E1", x.h.sleep_min ? `${Math.floor(x.h.sleep_min / 60)}:${String(x.h.sleep_min % 60).padStart(2, "0")}` : "–", "Std"], ["SCHRITTE", "#A8D5BA", x.h.steps != null ? x.h.steps.toLocaleString("de-DE") : "–", ""]].map(([l, c, v, sub]) => `<div class="mini"><span class="hl" style="color:${c}">${l}</span><b>${v}</b><small>${sub}</small></div>`).join("")}</div>`;
 }
+
+// Freie Tage: Wochenende, Feiertage (Baden-Württemberg) und Urlaub aus dem Kalender
+function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(y, mo - 1, da); }
+function holiday(d) {
+  const y = +d.slice(0, 4), md = d.slice(5), e = easter(y), off = Math.round((Date.parse(d + "T00:00:00Z") - e) / 86400000);
+  return ["01-01", "01-06", "05-01", "10-03", "11-01", "12-25", "12-26"].includes(md) || [-2, 1, 39, 50, 60].includes(off);
+}
+function vacation(d) { return S.tasks.some((x) => x.kind === "event" && /urlaub/i.test(x.title || "") && occursOn(x, d)); }
+function freeDay(d) { const wd = new Date(d + "T12:00:00Z").getUTCDay(); return wd === 0 || wd === 6 || holiday(d) || vacation(d); }
 let wasWide = null;
 window.addEventListener("resize", () => { const w = WIDE(); if (w !== wasWide) { wasWide = w; if (S.user) render(); } });
 function render() {
