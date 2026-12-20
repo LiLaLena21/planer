@@ -494,7 +494,7 @@ function renderGesundheit() {
   const kc = Math.round(CK.kcal || 0), cy = cycleInfo();
   const fmt = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
   const sl = h.sleep_min, tot = sl ? (h.sleep_deep_min || 0) + (h.sleep_rem_min || 0) + (h.sleep_light_min || 0) + (h.sleep_awake_min || 0) : 0;
-  const ws = CK.weights, wl = ws[ws.length - 1], w7 = ws.find((x) => x.date >= todayISO(-7));
+  const ws = (CK.weights || []).filter((x) => x.date <= todayISO()), wl = ws[ws.length - 1], w7 = ws.find((x) => x.date >= todayISO(-7));
   const pts = ws.length > 1 ? (() => { const v = ws.map((x) => x.kg), mn = Math.min(...v), mx = Math.max(...v) || 1; return v.map((k, i) => `${(i / (v.length - 1) * 140).toFixed(1)},${(4 + (mx - k) / ((mx - mn) || 1) * 20).toFixed(1)}`).join(" "); })() : "";
   const wd = (d) => CK.days.find((x) => x.date === d) || {};
   const sW = streak((d) => Math.max(wd(d).water_ml || 0, wd(d).water_app_ml || 0) >= 2000);
