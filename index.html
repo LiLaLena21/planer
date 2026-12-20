@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="kitty.js?v=2"></script>
+<script src="kitty.js?v=3"></script>
 <style>
 :root{--bg:#1E1A1D;--card:#2B2428;--line:#3D3238;--rose:#3A2A31;--rose2:#4A3039;--text:#F5F5F7;--muted:#A9ACB3;--dim:#7F838B;--pink:#F4B6C6;--blue:#9DB4D8;--red:#FF9C9C;--nav:#241E22}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -404,7 +404,7 @@ function renderStart() {
     <section class="hero">
       <div id="kitty-slot"></div>
       ${askDarts ? `<div class="btnrow"><button class="btnp" data-act="dartsyes">Ja, Darts heute mit Pascal</button><button class="btng" data-act="dartsno">Heute nicht</button></div>` : ""}
-      <div style="display:flex;align-items:center;gap:10px;padding:0 4px"><div class="bar"><i style="width:${real.length ? Math.round(done / real.length * 100) : 0}%"></i></div><b style="font-size:13px;white-space:nowrap">${done} von ${real.length}</b></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:0 4px"><div class="bar"><i style="width:${real.length ? Math.round(done / real.length * 100) : 0}%"></i></div><b style="font-size:13px;white-space:nowrap">${real.length && done === real.length ? "Alles geschafft! 🎉" : `${done} von ${real.length}`}</b></div>
     </section>
     <div class="goals">${g.map((x) => `<button class="goal ${x.on ? "on" : ""}" data-goal="${esc(x.id)}"><span class="dotc">${x.on ? TICK : ""}</span><span style="min-width:0"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></button>`).join("")}</div>
     ${next ? `<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:12px"><div class="cap" style="width:40px;height:40px;padding:0;align-items:center;background:${color(next)}">${ICON.event}</div><div style="display:flex;flex-direction:column"><span style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.08em">ALS NÄCHSTES · ${inMin < 60 ? "IN " + inMin + " MIN" : "UM " + next.due_time.slice(0, 5)}</span><span style="font-size:15px;font-weight:600">${esc(next.title)}</span></div></div>` : ""}
@@ -827,6 +827,7 @@ function render() {
     if (keep) { todayISO = realToday; CK.h = keep.h; CK.kcal = keep.kcal; CK.excToday = keep.exc; Object.assign(DAY, keep.day); HH.assign = keep.assign; }
   }
   const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, dash ? 540 : 420);
+  if (!S.past) { const gl = goalsList().filter((x) => !x.link); Kitty.setHappy(gl.length > 0 && gl.every((x) => x.on)); }
   main.scrollTop = scroll;
   S.anim = "";
   renderSheet();

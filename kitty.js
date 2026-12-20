@@ -24,7 +24,7 @@ const Kitty = (() => {
   const NS = "http://www.w3.org/2000/svg";
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let root, svg, room, shadow, breath, flip, sprite, fx, bubble, clock, petBtn;
-  let vw = 420, time = null, timeOverride = null, sleepy = false;
+  let vw = 420, time = null, timeOverride = null, sleepy = false, happy = false;
   const st = { row: 0, f: 0, x: 250, y: 288, sc: .55, dir: 1, pet: 0 };
   let once = false, n = 0, move = null, queue = [], msg = null, msgUntil = 0, idle = Math.floor(Math.random() * 8), seed = Math.floor(Math.random() * 97), petTimer;
 
@@ -73,7 +73,7 @@ const Kitty = (() => {
     }
     fx.setAttribute("transform", `translate(${cx + (row === 7 ? 20 : 0)} ${cy - (row === 7 ? 95 : 185) * sc})`);
     // Sprechblase
-    const txt = st.pet > 0 && row !== 7 ? pick("pet", st.pet) : (msg && Date.now() < msgUntil ? msg : (sleepy && time !== "Nacht" ? pick("period", idle) : pick(time, idle)));
+    const txt = st.pet > 0 && row !== 7 ? pick("pet", st.pet) : (msg && Date.now() < msgUntil ? msg : (happy && time !== "Nacht" ? pick("done", idle) : sleepy && time !== "Nacht" ? pick("period", idle) : pick(time, idle)));
     if (bubble.textContent !== txt) bubble.textContent = txt;
     const rel = (cx - vx) / vw;
     bubble.style.left = rel > .5 ? "auto" : ((cx - vx + 70 * sc + 8) / vw * 100) + "%";
@@ -132,6 +132,8 @@ const Kitty = (() => {
       draw();
     },
     setSleepy(v) { sleepy = !!v; },
+    // Alle Tagesziele geschafft: Kitty freut sich (einmal mit Sprung, danach fröhliche Sprüche)
+    setHappy(v) { const was = happy; happy = !!v; if (happy && !was) this.say("done"); },
     setTime(t) { timeOverride = t; },
   };
 })();
