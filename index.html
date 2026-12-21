@@ -387,7 +387,7 @@ function goalsList() {
   g.push({ id: "water", title: "2 Liter Wasser", sub: water >= 2000 ? "geschafft" : "noch " + ((2000 - water) / 1000).toFixed(2).replace(".", ",") + " l", on: water >= 2000 });
   const cyd = HH.user ? cycleInfo().day : 0;
   if (!(cyd && cyd <= 3)) g.push({ id: "run", title: "Laufband", sub: run >= 30 ? run + " Min, Bonus geschafft! 🌟" : run >= 10 ? run + " Min ✓ · Bonus ab 30" : run + " von 10 Min", on: run >= 10 });
-  if (DAY.darts === true) g.push({ id: "darts", title: "Darts mit Pascal", sub: "heute Abend", on: false, darts: true });
+  if (DAY.darts === true) g.push({ id: "darts", title: "Darts mit Pascal", sub: DAY.darts_done ? "gespielt 🎯" : "heute Abend · Antippen wenn gespielt", on: !!DAY.darts_done, darts: true });
   return g;
 }
 function renderStart() {
@@ -463,7 +463,7 @@ async function saveHealth(patch) {
 }
 async function saveDay(patch) {
   Object.assign(DAY, patch); render();
-  await hb.from("day_info").upsert({ user_id: HH.user.id, date: todayISO(), place: DAY.place, darts: DAY.darts, mood: DAY.mood ?? null, hh_picks: DAY.hh_picks || [], updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
+  await hb.from("day_info").upsert({ user_id: HH.user.id, date: todayISO(), place: DAY.place, darts: DAY.darts, mood: DAY.mood ?? null, hh_picks: DAY.hh_picks || [], darts_done: !!DAY.darts_done, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
   if (HH.hid && "place" in patch) { const a = await hb.rpc("hh_assign_today", { p_hid: HH.hid }); if (!a.error) { HH.assign = a.data; render(); } }
 }
 function cycleInfo(at) {
@@ -928,7 +928,7 @@ function goalTap(id) {
   if (id === "pick") { S.tab = "aufgaben"; render(); return; }
   if (id === "water") { saveHealth({ water_app_ml: (CK.h?.water_app_ml || 0) + 250 }); Kitty.say("water"); return; }
   if (id === "run") { const r = (CK.h?.treadmill_min || 0) >= 30 ? 0 : (CK.h?.treadmill_min || 0) + 10; saveHealth({ treadmill_min: r }); if (r >= 30) Kitty.say("run", "30 Minuten! Bonus geschafft, ich bin so stolz auf dich! 🌟"); else if (r) Kitty.say("run"); return; }
-  if (id === "darts") { window.open("https://lilalena21.github.io/Darts/", "_blank", "noopener"); return; }
+  if (id === "darts") { const on = !DAY.darts_done; saveDay({ darts_done: on }); if (on) Kitty.say("done"); return; }
   if (id.startsWith("t:")) toggle(id.slice(2));
 }
 async function addDarts() {
