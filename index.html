@@ -1070,6 +1070,9 @@ async function hhLoad() {
     hb.from("hh_checks").select("id,task_id,period,done_by,checked_at,points").eq("household_id", HH.hid).gte("checked_at", since.toISOString()),
   ]);
   HH.tasks = t.data || []; HH.checks = c.data || [];
+  // Sonderaufgaben (Extras) sind nach einmal Erledigen für immer weg, wie in Mochi
+  const ex = HH.tasks.filter((x) => x.section === "Extras").map((x) => x.id);
+  if (ex.length) { const e = await hb.from("hh_checks").select("task_id,checked_at").eq("household_id", HH.hid).in("task_id", ex); const today = todayISO(), fmt = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }); const gone = new Set((e.data || []).filter((x) => fmt.format(new Date(x.checked_at)) < today).map((x) => x.task_id)); HH.tasks = HH.tasks.filter((x) => !gone.has(x.id)); }
   await hhBusySync();
   const a = await hb.rpc("hh_assign_today", { p_hid: HH.hid }); HH.assign = a.error ? null : a.data;
   if (!HH.chan) HH.chan = hb.channel("hh").on("postgres_changes", { event: "*", schema: "public", table: "hh_checks", filter: `household_id=eq.${HH.hid}` }, () => hhLoad()).subscribe();
