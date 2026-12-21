@@ -462,7 +462,7 @@ async function saveHealth(patch) {
 }
 async function saveDay(patch) {
   Object.assign(DAY, patch); render();
-  await hb.from("day_info").upsert({ user_id: HH.user.id, date: todayISO(), place: DAY.place, darts: DAY.darts, mood: DAY.mood ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
+  await hb.from("day_info").upsert({ user_id: HH.user.id, date: todayISO(), place: DAY.place, darts: DAY.darts, mood: DAY.mood ?? null, hh_picks: DAY.hh_picks || [], updated_at: new Date().toISOString() }, { onConflict: "user_id,date" });
   if (HH.hid && "place" in patch) { const a = await hb.rpc("hh_assign_today", { p_hid: HH.hid }); if (!a.error) { HH.assign = a.data; render(); } }
 }
 function cycleInfo(at) {
@@ -555,7 +555,7 @@ function hhList(freq) {
   if (!HH.user) return [];
   const me = HH.user.id;
   return HH.tasks.filter((t) => t.freq === freq).map((t) => {
-    const c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
+    const c = hhCheck(t);
     return { t, c, mine: c && (c.done_by || []).includes(me) };
   });
 }
@@ -569,10 +569,13 @@ function renderHaushalt() {
   const say = sum >= goal ? "Wochenziel geschafft, ich bin so satt!" : sum >= goal * .75 ? "Fast geschafft, noch " + (goal - sum) + " Punkte!" : "Ich hab Hunger auf Bambus. Noch " + (goal - sum) + " Punkte.";
   const A = HH.assign, pascal = "Pascal";
   const note = !A ? "" : A.status === "office" ? "Bürotag heute. Haushalt hat Pause." : A.status === "period" ? "Heute keine Extra-Aufgaben. Mach nur, was geht." : A.status === "busy" ? "Heute ist viel los. Keine Extra-Aufgaben." : "";
-  const today = A && A.status === "tasks" ? [A.weekly_task, A.monthly_task].map((id) => HH.tasks.find((x) => x.id === id)).filter(Boolean).map((t) => ({ hh: t, check: HH.checks.find((c) => c.task_id === t.id && c.period === hPeriod(t)) })) : [];
-  const office = !!note;
+  const picks = DAY.hh_picks || [];
+  const ids = [...(A && A.status === "tasks" ? [A.weekly_task, A.monthly_task] : []), ...picks].filter((v, i, a) => v && a.indexOf(v) === i);
+  const today = ids.map((id) => HH.tasks.find((x) => x.id === id)).filter(Boolean).map((t) => ({ hh: t, check: hhCheck(t) }));
+  const office = !!note && !today.length;
+  const star = (t) => { const on = picks.includes(t.id); return `<button class="check" data-hhstar="${esc(t.id)}" aria-label="${on ? "Aus deinen Aufgaben für heute nehmen" : "Zu deinen Aufgaben für heute"}" aria-pressed="${on}" style="width:34px;min-width:34px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="${on ? "#F4B6C6" : "none"}" stroke="${on ? "#F4B6C6" : "#8A8C92"}" stroke-width="1.6" stroke-linejoin="round"/></svg></button>`; };
   const row = ({ t, c }) => { const d = !!c, by = d ? c.done_by || [] : [], meIn = by.includes(me), both = by.length > 1; const who = !d ? "offen" : both ? "ihr beide" : meIn ? "du" : "Pascal", col = !d ? "var(--dim)" : both ? "#C3B1E1" : meIn ? "var(--pink)" : "var(--blue)";
-    return `<button class="trow" data-hh="${esc(t.id)}" aria-label="${esc(t.title)}: ${who}, antippen zum Wechseln" style="width:100%;border:0;border-top:1px solid #3D3238;background:none;color:inherit;font:inherit;text-align:left;padding:0 8px 0 0;cursor:pointer"><span class="check ${d ? "done" : ""}"><span style="${d ? `background:${col};border-color:${col}` : ""}">${d ? TICK : ""}</span></span><span class="tt ${d ? "strike" : ""}" style="font-size:14px">${esc(t.title)}<small style="display:block;font-size:11px;color:${col};text-decoration:none;font-weight:700">${who}</small></span><span style="font-size:12px;font-weight:700;color:#F2C878">+${t.points}</span></button>`; };
+    return `<div style="display:flex;align-items:center;border-top:1px solid #3D3238"><button class="trow" data-hh="${esc(t.id)}" aria-label="${esc(t.title)}: ${who}, antippen zum Wechseln" style="flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0 8px 0 0;cursor:pointer"><span class="check ${d ? "done" : ""}"><span style="${d ? `background:${col};border-color:${col}` : ""}">${d ? TICK : ""}</span></span><span class="tt ${d ? "strike" : ""}" style="font-size:14px">${esc(t.title)}<small style="display:block;font-size:11px;color:${col};text-decoration:none;font-weight:700">${who}</small></span><span style="font-size:12px;font-weight:700;color:#F2C878">+${t.points}</span></button>${star(t)}</div>`; };
   const sec = (key, name, col, list) => { const done = list.filter((x) => x.c).length, open = S.hhOpen === key; return `<div class="hsec"><button data-hhsec="${key}" aria-expanded="${open}"><span class="dot" style="background:${col}"></span><span style="flex:1;text-align:left;font-size:15px;font-weight:700">${name}</span><span style="font-size:12px;color:var(--muted)">${done} von ${list.length}</span>${CHEV.replace("<svg", `<svg style="transform:${open ? "rotate(90deg)" : "none"}"`)}</button>${open ? `<div style="padding:0 6px 6px 14px">${list.map(row).join("")}</div>` : ""}</div>`; };
   return `<div style="display:flex;align-items:flex-end;justify-content:space-between"><h1>Haushalt</h1><a href="https://lilalena21.github.io/haushaltsplan/" target="_blank" rel="noopener" class="chip" style="text-decoration:none">Mochi öffnen</a></div>${dayBar()}
     <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
@@ -582,6 +585,7 @@ function renderHaushalt() {
     </div>
     ${office ? `<p class="empty" style="font-size:13px">${note}</p>` : A && A.status === "tasks" && !today.length ? `<p class="empty" style="font-size:13px">${pascal} sucht dir bis 9 Uhr zwei Aufgaben aus.</p>` : today.length && today.every((x) => x.check) && S.hhOpen !== "t" ? `<div class="hsec"><button data-hhsec="t"><span class="dot" style="background:var(--pink)"></span><span style="flex:1;text-align:left;font-size:15px;font-weight:700">Heute für dich</span><span style="font-size:12px;color:var(--pink);font-weight:700">fertig!</span>${CHEV}</button></div>` : today.length ? `<div class="hsec"><div style="padding:12px 14px 4px;font-size:15px;font-weight:700">Heute für dich</div><div style="padding:0 6px 6px 14px">${today.map((x) => row({ t: x.hh, c: x.check })).join("")}</div></div>` : ""}
     ${sec("d", "Täglich", "#C9CBD1", hhList("daily"))}
+    ${sec("a", "Nach Bedarf", "#A8D5BA", hhList("asneeded"))}
     ${sec("w", "Wochenaufgaben", "var(--blue)", hhList("weekly"))}
     ${sec("m", "Monatsaufgaben", "#C3B1E1", hhList("monthly"))}`;
 }
@@ -849,6 +853,7 @@ document.addEventListener("click", (e) => {
   const ed = e.target.closest("[data-edit]");
   if (ed && !e.target.closest(".check")) { openEdit(ed.dataset.edit); return; }
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.hhstar) { const id = b.dataset.hhstar, p = DAY.hh_picks || []; saveDay({ hh_picks: p.includes(id) ? p.filter((x) => x !== id) : [...p, id] }); return; }
   if (b.dataset.pday !== undefined) { pastDay(+b.dataset.pday); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.toast = ""; document.getElementById("main").scrollTop = 0; render(); return; }
   if (b.dataset.toggle) { toggle(b.dataset.toggle); return; }
@@ -1032,7 +1037,9 @@ function hIsoWeek(d = new Date()) {
   const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
   return `${t.getUTCFullYear()}-W${hpad(Math.ceil(((t - y0) / 86400000 + 1) / 7))}`;
 }
-const hPeriod = (t) => (t.freq === "daily" ? hDay() : t.freq === "weekly" ? hIsoWeek() : hMonth());
+const hPeriod = (t) => (t.freq === "asneeded" ? "x" + new Date().toISOString() : t.freq === "daily" ? hDay() : t.freq === "weekly" ? hIsoWeek() : hMonth());
+// Erledigt-Eintrag für den aktuellen Zeitraum (nach Bedarf: heute erledigt)
+const hhCheck = (t) => t.freq === "asneeded" ? [...HH.checks].reverse().find((x) => x.task_id === t.id && new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date(x.checked_at)) === todayISO()) : HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
 // Wochenend-Tage mit vollem Kalender markieren (für Mochis Tagesauswahl)
 function dayFull(day) {
   const ev = S.tasks.filter((x) => x.kind === "event" && occursOn(x, day) && x.status !== "draft" && !/darts|check-?in|urlaub/i.test(x.title || ""));
@@ -1073,13 +1080,15 @@ function hhToday() {
   if (!HH.user || !HH.hid) return [];
   const me = HH.user.id, now = new Date(), wd = hWeekday(now), wom = hWeekOfMonth(now);
   const out = [];
+  const picks = DAY.hh_picks || [];
   for (const t of HH.tasks) {
+    if (picks.includes(t.id)) { const c = hhCheck(t); out.push({ id: "hh:" + t.id, hh: t, check: c || null, title: t.title, kind: "task", area: "privat", status: c ? "done" : "open", due_date: null, due_time: null }); continue; }
     if (!(t.default_who === me || t.default_who === "any" || (HH.assign && [HH.assign.weekly_task, HH.assign.monthly_task].includes(t.id)))) continue;
     if (t.freq !== "daily" && HH.assign) { if (HH.assign.status !== "tasks" || ![HH.assign.weekly_task, HH.assign.monthly_task].includes(t.id)) continue; }
     else if (t.freq === "weekly" && !(t.day && wd >= t.day)) continue;
     else if (t.freq === "monthly" && !(t.week && wom >= t.week)) continue;
     if (!["daily", "weekly", "monthly"].includes(t.freq)) continue;
-    const c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
+    const c = hhCheck(t);
     if (c && !(c.done_by || []).includes(me)) continue;
     if (c && hDay(new Date(c.checked_at)) !== hDay()) continue; // frueher in der Woche selbst erledigt: ausblenden
     out.push({ id: "hh:" + t.id, hh: t, check: c || null, title: t.title, kind: "task", area: "privat", status: c ? "done" : "open", due_date: null, due_time: null });
@@ -1089,7 +1098,7 @@ function hhToday() {
 // Antippen schaltet weiter: offen → du → Pascal → ihr beide → offen
 async function hhToggle(taskId) {
   const t = HH.tasks.find((x) => x.id === taskId); if (!t) return;
-  const me = HH.user.id, ot = HH.other, c = HH.checks.find((x) => x.task_id === t.id && x.period === hPeriod(t));
+  const me = HH.user.id, ot = HH.other, c = hhCheck(t);
   const by = c ? [...(c.done_by || [])].sort().join() : "";
   const order = [[me], ot ? [ot] : null, ot ? [me, ot] : null, null].filter((x, i) => i === 3 || x);
   const idx = !c ? -1 : order.findIndex((o) => o && [...o].sort().join() === by);
