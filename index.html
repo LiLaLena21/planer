@@ -510,11 +510,11 @@ function renderGesundheit() {
     </div>` : "";
   return `<h1>Gesundheit</h1>${dayBar()}
     <div class="hcard" style="gap:12px">
-      <div style="display:flex;align-items:center;gap:16px">${ringSVG([[62, kc / CK.goal, "#F4B6C6", "#3A2E33"], [46, water / 2000, "#9DB4D8", "#2B3138"], [30, ((steps || 0) / 8000 + run / 30) / 2, "#A8D5BA", "#2A332D"]])}
+      <div style="display:flex;align-items:center;gap:16px">${ringSVG([[62, kc / CK.goal, "#F4B6C6", "#3A2E33"], [46, water / 2000, "#9DB4D8", "#2B3138"], [30, Math.max(run / 10, (steps || 0) / 3000), "#A8D5BA", "#2A332D"]])}
         <div style="display:flex;flex-direction:column;gap:8px">
           <div><span class="hl" style="color:#F4B6C6">ESSEN</span><b style="display:block;font-size:17px">${kc} kcal</b><span style="font-size:11px;color:var(--muted)">${CK.excToday ? "Ausnahmetag, zählt heute nicht 🎉" : kc <= CK.goal ? "noch " + (CK.goal - kc) + " frei" : (kc - CK.goal) + " drüber"}</span></div>
           <div><span class="hl" style="color:#9DB4D8">WASSER</span><b style="display:block;font-size:17px">${(water / 1000).toFixed(water % 1000 ? 2 : 1).replace(".", ",")} l</b></div>
-          <div><span class="hl" style="color:#A8D5BA">BEWEGUNG</span><b style="display:block;font-size:17px">${steps != null ? steps.toLocaleString("de-DE") + " Schritte" : run + " Min Laufband"}</b></div>
+          <div><span class="hl" style="color:#A8D5BA">BEWEGUNG</span><b style="display:block;font-size:17px">${steps != null ? steps.toLocaleString("de-DE") + " Schritte" : "–"}</b><small style="color:var(--muted);font-size:12px">${run} Min Laufband</small></div>
         </div></div>
       <div class="btnrow"><button class="qbtn" style="background:#2A3340" data-act="water">+ Glas Wasser</button><button class="qbtn" style="background:#25302A" data-act="run">+10 Min Laufband (${run})</button></div>
     </div>
