@@ -382,9 +382,9 @@ function goalsList() {
   const t = todayISO(), h = CK.h || {}, water = Math.max(h.water_ml || 0, h.water_app_ml || 0), run = Math.max(h.treadmill_min || 0);
   const g = top3().map((x) => ({ id: "t:" + x.id, title: x.title, sub: "Top 3", on: isDone(x, t) }));
   const starable = S.tasks.filter((x) => x.kind === "task" && x.status === "open" && x.top3_date !== t && (!x.due_date || x.due_date <= t) && (!x.repeat || occursOn(x, t)));
-  if (HH.user && HH.assign && HH.assign.status === "tasks") [HH.assign.weekly_task, HH.assign.monthly_task].forEach((id) => { const h = HH.tasks.find((x) => x.id === id); if (h && !(DAY.hh_picks || []).includes(id)) g.push({ id: "hh:" + id, title: h.title, sub: "Von Pascal", on: !!hhCheck(h) }); });
   if (HH.user) (DAY.hh_picks || []).forEach((id) => { const h = HH.tasks.find((x) => x.id === id); if (h) g.push({ id: "hh:" + id, title: h.title, sub: "Top 3 · Haushalt", on: !!hhCheck(h) }); });
   if (g.length < 3 && starable.length) g.push({ id: "pick", title: "Top 3 auswählen", sub: "Sterne in Aufgaben", on: false, link: true });
+  if (HH.user && HH.assign && HH.assign.status === "tasks") [HH.assign.weekly_task, HH.assign.monthly_task].forEach((id) => { const h = HH.tasks.find((x) => x.id === id); if (h && !(DAY.hh_picks || []).includes(id)) g.push({ id: "hh:" + id, title: h.title, sub: "Von Pascal", on: !!hhCheck(h) }); });
   g.push({ id: "water", title: "2 Liter Wasser", sub: water >= 2000 ? "geschafft" : "noch " + ((2000 - water) / 1000).toFixed(2).replace(".", ",") + " l", on: water >= 2000 });
   const cyd = HH.user ? cycleInfo().day : 0;
   if (!(cyd && cyd <= 3)) g.push({ id: "run", title: "Laufband", sub: run >= 30 ? run + " Min, Bonus geschafft! 🌟" : run >= 10 ? run + " Min ✓ · Bonus ab 30" : run + " von 10 Min", on: run >= 10 });
