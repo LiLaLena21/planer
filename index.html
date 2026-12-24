@@ -387,7 +387,7 @@ function goalsList() {
   if (HH.user && HH.assign && HH.assign.status === "tasks") [HH.assign.weekly_task, HH.assign.monthly_task].forEach((id) => { const h = HH.tasks.find((x) => x.id === id); if (h && !(DAY.hh_picks || []).includes(id)) g.push({ id: "hh:" + id, title: h.title, sub: "Von Pascal", on: !!hhCheck(h) }); });
   g.push({ id: "water", title: "2 Liter Wasser", sub: water >= 2000 ? "geschafft" : "noch " + ((2000 - water) / 1000).toFixed(2).replace(".", ",") + " l", on: water >= 2000 });
   const cyd = HH.user ? cycleInfo().day : 0;
-  if (!(cyd && cyd <= 3)) g.push({ id: "run", title: "Laufband", sub: run >= 30 ? run + " Min, Bonus geschafft! 🌟" : run >= 10 ? run + " Min ✓ · Bonus ab 30" : run + " von 10 Min", on: run >= 10 });
+  if (!(cyd && cyd <= 3) && !CK.excToday) g.push({ id: "run", title: "Laufband", sub: run >= 30 ? run + " Min, Bonus geschafft! 🌟" : run >= 10 ? run + " Min ✓ · Bonus ab 30" : run + " von 10 Min", on: run >= 10 });
   if (DAY.darts === true) g.push({ id: "darts", title: "Darts mit Pascal", sub: DAY.darts_done ? "gespielt 🎯" : "heute Abend · Antippen wenn gespielt", on: !!DAY.darts_done, darts: true });
   return g;
 }
@@ -502,7 +502,7 @@ function renderGesundheit() {
   const wd = (d) => CK.days.find((x) => x.date === d) || {};
   const sW = streak((d) => Math.max(wd(d).water_ml || 0, wd(d).water_app_ml || 0) >= 2000);
   const sK = streak((d) => CK.exc?.has(d) || ((CK.kcalDays[d] || 0) > 0 && CK.kcalDays[d] <= CK.goal));
-  const sR = streak((d) => (wd(d).treadmill_min || 0) >= 10 || ((cycleInfo(d).day || 99) <= 3));
+  const sR = streak((d) => (wd(d).treadmill_min || 0) >= 10 || CK.exc?.has(d) || ((cycleInfo(d).day || 99) <= 3));
   const cyc = cy.day ? `<div class="hcard" style="background:#2E2428">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="hl" style="color:var(--pink)">ZYKLUS · TAG ${cy.day} VON CA. ${cy.len}</span><span style="font-size:11px;color:var(--muted)">Periode in ca. ${cy.left} Tagen</span></div>
       <div style="position:relative;display:flex;gap:3px;height:10px">${[["Periode", 5], ["Follikelphase", Math.max(1, cy.ov - 6)], ["Eisprung", 3], ["Lutealphase", Math.max(1, cy.len - cy.ov - 1)]].map(([n, w], i) => `<span style="flex:${w};background:${n === cy.phase ? "var(--pink)" : i === 0 ? "#8A5A68" : "#4E4048"};border-radius:${i === 0 ? "5px 0 0 5px" : i === 3 ? "0 5px 5px 0" : "0"}"></span>`).join("")}<span style="position:absolute;top:-4px;left:${Math.min(99, (cy.day - .5) / cy.len * 100)}%;width:4px;height:18px;border-radius:2px;background:#F5F5F7"></span></div>
@@ -710,7 +710,7 @@ function renderDashboard() {
   const wd = (d) => (CK.days || []).find((x) => x.date === d) || {};
   const sW = HH.user ? streak((d) => Math.max(wd(d).water_ml || 0, wd(d).water_app_ml || 0) >= 2000) : 0;
   const sK = HH.user ? streak((d) => CK.exc?.has(d) || (((CK.kcalDays || {})[d] || 0) > 0 && CK.kcalDays[d] <= goal)) : 0;
-  const sR = HH.user ? streak((d) => (wd(d).treadmill_min || 0) >= 10 || ((cycleInfo(d).day || 99) <= 3)) : 0;
+  const sR = HH.user ? streak((d) => (wd(d).treadmill_min || 0) >= 10 || CK.exc?.has(d) || ((cycleInfo(d).day || 99) <= 3)) : 0;
   const greet = nowMin() < 11 * 60 ? "Guten Morgen" : nowMin() < 18 * 60 ? "Hallo" : "Guten Abend";
   const office = DAY.place === "office";
   return `<div class="dash">
