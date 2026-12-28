@@ -97,10 +97,10 @@ nav button.on{color:var(--pink)}
 .chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #4A3A41;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
 .hero{background:var(--card);border-radius:22px;padding:10px 10px 14px;display:flex;flex-direction:column;gap:12px}
 .bar{flex:1;height:10px;border-radius:5px;background:#3D3036;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);border-radius:5px;transition:width .4s}
-.goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.goal{border:0;border-radius:16px;padding:10px 12px;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:var(--card)}
-.goal.on{background:#4A3039}.goal .dotc{width:24px;height:24px;border-radius:12px;background:#4A3A41;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.goal.on .dotc{background:var(--pink)}.goal b{font-size:14px;font-weight:600;display:block}.goal small{font-size:11px;color:var(--muted)}
+.goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.goal{border:0;border-radius:14px;padding:7px 10px;min-height:44px;display:flex;align-items:center;gap:8px;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:var(--card)}
+.goal.on{background:#4A3039}.goal .dotc{width:20px;height:20px;border-radius:10px;background:#4A3A41;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.goal.on .dotc{background:var(--pink)}.goal b{font-size:13px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.goal small{font-size:10.5px;color:var(--muted);display:block;line-height:1.2}
 .btnrow{display:flex;gap:8px}.btnp{flex:1;min-height:44px;border-radius:12px;border:0;background:var(--pink);color:var(--bg);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.btng{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#3D3036;color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 /* Gesundheit */
 .hcard{background:var(--card);border-radius:20px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
@@ -832,7 +832,7 @@ function render() {
   } finally {
     if (keep) { todayISO = realToday; CK.h = keep.h; CK.kcal = keep.kcal; CK.excToday = keep.exc; Object.assign(DAY, keep.day); HH.assign = keep.assign; }
   }
-  const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, dash ? 540 : innerHeight < 900 ? 600 : 420);
+  const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, dash ? 540 : innerHeight < 900 ? 500 : 420);
   if (!S.past) { const gl = goalsList().filter((x) => !x.link); Kitty.setHappy(gl.length > 0 && gl.every((x) => x.on)); }
   main.scrollTop = scroll;
   S.anim = "";
