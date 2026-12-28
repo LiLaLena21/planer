@@ -592,7 +592,7 @@ Deno.serve(async (req) => {
     if (photo || imgDoc) {
       await tg("sendChatAction", { chat_id: chatId, action: "typing" });
       const image = await filePart(photo ? photo.file_id : imgDoc.file_id, photo ? "image/jpeg" : imgDoc.mime_type);
-      // Erst schauen, was es ist: Samsung-Health-Screenshot, Essen oder Termine
+      // Erst schauen, was es ist: Health-Screenshot (Apple/Samsung), Essen oder Termine
       let what: any = { type: "calendar" };
       try { what = await gemini([{ text: imagePrompt(msg.caption ?? "") }, image], IMAGE_SCHEMA); } catch (e) { console.error("image", e); }
       if (what.type === "health" && what.health) {
