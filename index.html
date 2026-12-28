@@ -19,9 +19,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#151618;color:var(--text);font-family:Manrope,system-ui,sans-serif}
 button{font-family:inherit;color:inherit}
-#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#app{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .bg{position:absolute;inset:0;pointer-events:none;z-index:0}
-.bg svg{position:absolute;top:0;right:0}
+.bg svg{position:absolute;top:env(safe-area-inset-top);right:0}
 main{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(20px + env(safe-area-inset-top)) 18px 16px;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.01em}
 h2.lbl{margin:0;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
@@ -488,7 +488,7 @@ function streak(test) {
   return n;
 }
 function ringSVG(rings) {
-  return `<svg width="120" height="120" viewBox="0 0 140 140" aria-hidden="true" style="flex-shrink:0">${rings.map(([r, f, col, bg]) => { const c = 2 * Math.PI * r; return `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${bg}" stroke-width="13"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c * Math.min(1, f || 0)} ${c}" transform="rotate(-90 70 70)" style="transition:stroke-dasharray .6s"/>`; }).join("")}</svg>`;
+  return `<svg width="120" height="120" viewBox="0 0 140 140" aria-hidden="true" style="flex-shrink:0">${rings.map(([r, f, col, bg]) => { const c = 2 * Math.PI * r; return `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${bg}" stroke-width="13"/>${!(f > 0) ? "" : `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c * Math.min(1, f || 0)} ${c}" transform="rotate(-90 70 70)" style="transition:stroke-dasharray .6s"/>`}`; }).join("")}</svg>`;
 }
 function renderGesundheit() {
   if (!HH.user) return `<h1>Gesundheit</h1>${hhSection()}`;
