@@ -832,7 +832,7 @@ function render() {
   } finally {
     if (keep) { todayISO = realToday; CK.h = keep.h; CK.kcal = keep.kcal; CK.excToday = keep.exc; Object.assign(DAY, keep.day); HH.assign = keep.assign; }
   }
-  const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, dash ? 540 : 420);
+  const ks = document.getElementById("kitty-slot"); if (ks) Kitty.mount(ks, dash ? 540 : innerHeight < 900 ? 600 : 420);
   if (!S.past) { const gl = goalsList().filter((x) => !x.link); Kitty.setHappy(gl.length > 0 && gl.every((x) => x.on)); }
   main.scrollTop = scroll;
   S.anim = "";
