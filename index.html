@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1C1D20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Planer</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1133,8 +1133,8 @@ async function hhLogin(email, pw) {
   });
   setInterval(() => { if (S.user && (S.tab === "start" || S.tab === "kalender")) render(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.user) { load(); hhLoad(); morningStretch(); } });
-  // Ältere Homescreen-Installation mit durchsichtiger Statusleiste: iPhone meldet die Höhe zu klein
-  const fixH = () => { const p = document.createElement("div"); p.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden"; document.body.appendChild(p); const top = p.offsetHeight; p.remove(); const sa = matchMedia("(display-mode: standalone)").matches || navigator.standalone; document.documentElement.style.setProperty("--apph", sa && top > 0 && innerHeight < screen.height - 5 ? screen.height + "px" : "100dvh"); };
+  // iOS-Homescreen-App meldet die Höhe um die Statusleiste zu klein: auf volle Bildschirmhöhe ziehen
+  const fixH = () => { const sa = matchMedia("(display-mode: standalone)").matches || navigator.standalone; document.documentElement.style.setProperty("--apph", sa && /iPhone|iPad/.test(navigator.userAgent) && innerHeight < screen.height - 5 ? screen.height + "px" : "100dvh"); };
   fixH(); addEventListener("resize", fixH);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
