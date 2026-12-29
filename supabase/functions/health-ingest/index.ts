@@ -4,7 +4,7 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const USER = "a1209550-e791-4623-9350-3bdd27f1291b";
 const TZ = "Europe/Berlin";
 const day = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(d);
-const num = (v: unknown) => { if (v == null || v === "") return null; const n = parseFloat(String(v).replace(/\s/g, "").replace(/\.(?=\d{3}\b)/g, "").replace(",", ".")); return isFinite(n) ? n : null; };
+const num = (v: unknown) => { if (v == null || v === "") return null; if (typeof v === "number") return isFinite(v) ? v : null; const t = String(v).trim().replace(/\s*(kg|kcal|Schritte)$/i, ""); if (/^\d+([.,]\d+)?$/.test(t)) return parseFloat(t.replace(",", ".")); const n = parseFloat(String(v).replace(/\s/g, "").replace(/\.(?=\d{3}\b)/g, "").replace(",", ".")); return isFinite(n) ? n : null; };
 const sum = (v: unknown) => Array.isArray(v) ? v.reduce((a: number, x) => a + (num(x) || 0), 0) : String(v ?? "").split(/\n/).reduce((a, x) => a + (num(x) || 0), 0) || num(v);
 // Shortcut-Datum wie "29.12.2026, 01:12" oder ISO
 function when(s: string): Date | null {
@@ -40,9 +40,9 @@ Deno.serve(async (req) => {
       if (sleepDate === date) Object.assign(row, srow); else { const r = await sb.from("health_daily").upsert(srow, { onConflict: "user_id,date" }); if (r.error) throw r.error; }
     }
     const r = await sb.from("health_daily").upsert(row, { onConflict: "user_id,date" }); if (r.error) throw r.error;
-    let kg = num(body.weight); if (kg && kg > 300) kg = kg / 1000;
-    if (kg && kg > 30) { const wd = /^\d{4}-\d{2}-\d{2}$/.test(body.weight_date || "") ? body.weight_date : day(new Date());
+    let kg = num(body.weight); if (kg && (kg > 300 || kg < 30)) kg = null;
+    if (kg) { const wd = /^\d{4}-\d{2}-\d{2}$/.test(body.weight_date || "") ? body.weight_date : day(new Date());
       await sb.from("weight_entries").delete().eq("user_id", USER).eq("date", wd); await sb.from("weight_entries").insert({ user_id: USER, date: wd, kg }); }
-    return new Response(`Kitty hat's: ${date}${row.steps ? ", " + row.steps + " Schritte" : ""}${sleepDate ? ", Schlaf " + Math.floor(asleep / 60) + ":" + String(Math.round(asleep % 60)).padStart(2, "0") : ""}${kg && kg > 30 ? ", " + kg + " kg" : ""}`);
+    return new Response(`Kitty hat's: ${date}${row.steps ? ", " + row.steps + " Schritte" : ""}${sleepDate ? ", Schlaf " + Math.floor(asleep / 60) + ":" + String(Math.round(asleep % 60)).padStart(2, "0") : ""}${kg && kg > 30 ? ", " + kg + " kg" : ""}${body.sleep && !sleepDate ? " | Schlaf nicht erkannt: " + String(body.sleep).slice(0, 300) : ""}`);
   } catch (e) { return new Response("Fehler: " + (e as Error).message, { status: 500 }); }
 });
