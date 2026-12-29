@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
       if (sleepDate === date) Object.assign(row, srow); else { const r = await sb.from("health_daily").upsert(srow, { onConflict: "user_id,date" }); if (r.error) throw r.error; }
     }
     const r = await sb.from("health_daily").upsert(row, { onConflict: "user_id,date" }); if (r.error) throw r.error;
-    let kg = num(body.weight); if (kg && (kg > 300 || kg < 30)) kg = null;
+    let kg = num(body.weight); if (kg && (kg > 300 || kg < 30)) kg = null; if (kg) kg = Math.round(kg * 100) / 100;
     if (kg) { const wd = /^\d{4}-\d{2}-\d{2}$/.test(body.weight_date || "") ? body.weight_date : day(new Date());
       await sb.from("weight_entries").delete().eq("user_id", USER).eq("date", wd); await sb.from("weight_entries").insert({ user_id: USER, date: wd, kg }); }
     return new Response(`Kitty hat's: ${date}${row.steps ? ", " + row.steps + " Schritte" : ""}${sleepDate ? ", Schlaf " + Math.floor(asleep / 60) + ":" + String(Math.round(asleep % 60)).padStart(2, "0") : ""}${kg && kg > 30 ? ", " + kg + " kg" : ""}${body.sleep && !sleepDate ? " | Schlaf nicht erkannt: " + String(body.sleep).slice(0, 300) : ""}`);
