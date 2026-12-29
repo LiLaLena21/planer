@@ -97,15 +97,22 @@ async function googleDelete(userId: string, eventId: string) {
   });
 }
 
+// Bei Überlastung (429/5xx) kurz warten und auf ein anderes Modell ausweichen
+const MODELS = [GEMINI_MODEL, GEMINI_MODEL, "gemini-2.5-flash-lite", "gemini-2.0-flash"];
 async function gemini(parts: unknown[], schema: unknown) {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.1, responseSchema: schema } }),
-  });
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const data = await res.json();
-  return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}");
+  let last = "";
+  for (let i = 0; i < MODELS.length; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 800 * i));
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELS[i]}:generateContent?key=${GEMINI_KEY}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.1, responseSchema: schema } }),
+    });
+    if (res.ok) { const data = await res.json(); return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}"); }
+    last = `Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`;
+    if (res.status !== 429 && res.status < 500) break;
+  }
+  throw new Error(last);
 }
 
 type Item = { title: string; kind: "task" | "event"; area: "arbeit" | "privat"; due_date: string | null; due_time: string | null; duration_min: number | null; all_day?: boolean; end_date?: string | null };
