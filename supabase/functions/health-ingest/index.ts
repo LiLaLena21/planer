@@ -35,6 +35,10 @@ Deno.serve(async (req) => {
       const k = /tief|deep/i.test(v) ? "deep" : /rem/i.test(v) ? "rem" : /wach|awake/i.test(v) ? "awake" : /kern|core|leicht|light|asleep|schlaf/i.test(v) ? "light" : null;
       if (k) iv.push({ a: A.getTime(), b: B.getTime(), k });
     }
+    // Nur die letzte Nacht: Abschnitte mit mehr als 3 Std Lücke gehören zu einer früheren Nacht
+    iv.sort((x, y) => x.a - y.a); let cut = 0, end = -Infinity;
+    for (let i = 0; i < iv.length; i++) { if (iv[i].a - end > 3 * 3600e3) cut = i; end = Math.max(end, iv[i].b); }
+    iv.splice(0, cut);
     const pts = [...new Set(iv.flatMap((x) => [x.a, x.b]))].sort((x, y) => x - y);
     for (let i = 0; i + 1 < pts.length; i++) {
       const a = pts[i], b = pts[i + 1]; let best: string | null = null;
