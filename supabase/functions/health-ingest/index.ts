@@ -27,11 +27,20 @@ Deno.serve(async (req) => {
     if (ex) row.exercise_min = Math.round(ex);
     if (hr) row.resting_hr = Math.round(hr);
     // Schlaf: Zeilen "Wert;Start;Ende" (Wert z. B. Kern/Tief/REM/Wach bzw. Core/Deep/REM/Awake)
+    // Mehrere Quellen (Watch + iPhone) überlappen sich: Zeitachse bilden, jede Minute nur einmal zählen
     let sleepDate: string | null = null; const sl: Record<string, number> = { deep: 0, rem: 0, light: 0, awake: 0 }; let s0: Date | null = null, s1: Date | null = null;
+    const prio: Record<string, number> = { deep: 4, rem: 3, light: 2, awake: 1 }; const iv: { a: number; b: number; k: string }[] = [];
     for (const line of String(body.sleep || "").split(/\n/)) {
       const [v, a, b] = line.split(";"); if (!a || !b) continue; const A = when(a), B = when(b); if (!A || !B || B <= A) continue;
-      const min = (B.getTime() - A.getTime()) / 6e4, k = /tief|deep/i.test(v) ? "deep" : /rem/i.test(v) ? "rem" : /wach|awake/i.test(v) ? "awake" : /kern|core|leicht|light|asleep|schlaf/i.test(v) ? "light" : null;
-      if (!k) continue; sl[k] += min; if (!s0 || A < s0) s0 = A; if (!s1 || B > s1) s1 = B;
+      const k = /tief|deep/i.test(v) ? "deep" : /rem/i.test(v) ? "rem" : /wach|awake/i.test(v) ? "awake" : /kern|core|leicht|light|asleep|schlaf/i.test(v) ? "light" : null;
+      if (k) iv.push({ a: A.getTime(), b: B.getTime(), k });
+    }
+    const pts = [...new Set(iv.flatMap((x) => [x.a, x.b]))].sort((x, y) => x - y);
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1]; let best: string | null = null;
+      for (const x of iv) if (x.a <= a && x.b >= b && (!best || prio[x.k] > prio[best])) best = x.k;
+      if (!best) continue; sl[best] += (b - a) / 6e4;
+      if (best !== "awake") { if (!s0 || a < +s0) s0 = new Date(a); if (!s1 || b > +s1) s1 = new Date(b); }
     }
     const asleep = sl.deep + sl.rem + sl.light;
     if (asleep > 60 && s1) {
@@ -43,6 +52,6 @@ Deno.serve(async (req) => {
     let kg = num(body.weight); if (kg && (kg > 300 || kg < 30)) kg = null; if (kg) kg = Math.round(kg * 100) / 100;
     if (kg) { const wd = /^\d{4}-\d{2}-\d{2}$/.test(body.weight_date || "") ? body.weight_date : day(new Date());
       await sb.from("weight_entries").delete().eq("user_id", USER).eq("date", wd); await sb.from("weight_entries").insert({ user_id: USER, date: wd, kg }); }
-    return new Response(`Kitty hat's: ${date}${row.steps ? ", " + row.steps + " Schritte" : ""}${sleepDate ? ", Schlaf " + Math.floor(asleep / 60) + ":" + String(Math.round(asleep % 60)).padStart(2, "0") : ""}${kg && kg > 30 ? ", " + kg + " kg" : ""}${body.sleep && !sleepDate ? " | Schlaf nicht erkannt: " + String(body.sleep).slice(0, 300) : ""}`);
+    return new Response(`Kitty hat's: ${date}${row.steps ? ", " + row.steps + " Schritte" : ""}${sleepDate ? ", Schlaf " + Math.floor(asleep / 60) + ":" + String(Math.round(asleep % 60)).padStart(2, "0") : ""}${kg && kg > 30 ? ", " + kg + " kg" : ""}${body.weight != null && body.weight !== "" && !kg ? " | Gewicht nicht erkannt: " + JSON.stringify(body.weight).slice(0, 120) : ""}${body.sleep && !sleepDate ? " | Schlaf nicht erkannt: " + String(body.sleep).slice(0, 300) : ""}`);
   } catch (e) { return new Response("Fehler: " + (e as Error).message, { status: 500 }); }
 });
