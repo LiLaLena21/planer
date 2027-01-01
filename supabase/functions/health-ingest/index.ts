@@ -23,7 +23,10 @@ Deno.serve(async (req) => {
     const steps = sum(body.steps), act = sum(body.active_kcal), rest = sum(body.resting_kcal), ex = sum(body.exercise_min), hr = num(body.resting_hr);
     if (steps) row.steps = Math.round(steps);
     if (act) row.active_kcal = Math.round(act);
-    if (act && rest) row.total_kcal = Math.round(act + rest);
+    // Ruheenergie läuft bis Mitternacht weiter: bei heutigem Datum auf den ganzen Tag hochrechnen
+    let restFull = rest;
+    if (rest && date === day(new Date())) { const p = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).split(":"); const frac = (+p[0] * 60 + +p[1]) / 1440; if (frac > 0.5) restFull = rest / frac; }
+    if (act && restFull) row.total_kcal = Math.round(act + restFull);
     if (ex) row.exercise_min = Math.round(ex);
     if (hr) row.resting_hr = Math.round(hr);
     // Schlaf: Zeilen "Wert;Start;Ende" (Wert z. B. Kern/Tief/REM/Wach bzw. Core/Deep/REM/Awake)
